@@ -1,0 +1,65 @@
+{
+  "brand": "MediMate",
+  "subtitle": "Smart Wearable Glove for Medication Adherence Using Voice-Guided AI and Computer Vision",
+  "model_type": "RandomForestClassifier (80 trees, max_depth=10, min_samples_leaf=18) + Compiled Fast-Forest",
+  "features": [
+    "gyro_rms_dps",
+    "gyro_hp_rms_dps",
+    "dyn_accel_rms_g",
+    "dominant_freq_hz",
+    "tremor_band_ratio",
+    "bpm",
+    "spo2_pct"
+  ],
+  "synthetic_train_rows": 96000,
+  "synthetic_test_rows": 24000,
+  "real_holdout_rows": 3,
+  "fast_inference_ms": 0.1735,
+  "sklearn_inference_ms": 26.247,
+  "metrics_8class": {
+    "accuracy": 0.99833,
+    "macro_f1": 0.99833,
+    "weighted_f1": 0.99833,
+    "macro_precision": 0.99833,
+    "macro_recall": 0.99833,
+    "macro_roc_auc": 1.0,
+    "log_loss": 0.01735
+  },
+  "metrics_binary": {
+    "accuracy": 0.99913,
+    "precision": 0.99944,
+    "recall": 0.99939,
+    "f1": 0.99942,
+    "macro_f1": 0.99883,
+    "brier_score": 0.00125
+  },
+  "real_hardware_holdout": {
+    "hybrid_real_imu": {
+      "samples": 3,
+      "expected_class": "RESTING",
+      "accuracy": 1.0,
+      "predicted_distribution": {
+        "RESTING": 3
+      }
+    }
+  },
+  "feature_importances": {
+    "gyro_rms_dps": 0.20847,
+    "gyro_hp_rms_dps": 0.16169,
+    "dyn_accel_rms_g": 0.126,
+    "dominant_freq_hz": 0.05788,
+    "tremor_band_ratio": 0.11655,
+    "bpm": 0.14545,
+    "spo2_pct": 0.18397
+  },
+  "calibration_baseline": {
+    "updated_at": "2026-12-22T21:01:54",
+    "normal_windows": 3,
+    "gyro_rms_base": 0.6582,
+    "gyro_hp_base": 0.5791,
+    "dyn_accel_base": 0.01336,
+    "bpm_base": 75.0,
+    "spo2_base": 98.0
+  },
+  "runtime_seconds": 128.7
+}
