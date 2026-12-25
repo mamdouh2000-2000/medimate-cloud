@@ -1,0 +1,52 @@
+=== MEDIMATE — 8-STATE WEARABLE GLOVE ML REPORT ===
+Smart Wearable Glove for Medication Adherence Using Voice-Guided AI and Computer Vision
+Test set: 24,000 held-out synthetic rows | Train: 96,000 rows
+Real/hybrid hardware holdout rows: 3
+
+Accuracy             : 0.9983 (99.83%)
+Macro F1             : 0.9983
+Weighted F1          : 0.9983
+Macro Precision      : 0.9983
+Macro Recall         : 0.9983
+Macro ROC-AUC        : 1.0000
+Test Log-Loss        : 0.01735
+Binary Accuracy      : 99.91% | Brier: 0.00125
+Fast-Forest Latency  : 0.1735 ms/sample (sklearn: 26.247 ms)
+
+--- 8-Class Classification Report ---
+                         precision    recall  f1-score   support
+
+         RESTING_STEADY     0.9977    0.9993    0.9985      3000
+     PILL_REACH_GESTURE     0.9987    0.9973    0.9980      3000
+        ACTIVE_MOVEMENT     0.9973    0.9990    0.9982      3000
+       MILD_HAND_TREMOR     0.9990    0.9990    0.9990      3000
+         ELEVATED_PULSE     0.9993    0.9977    0.9985      3000
+         LOW_SPO2_ALERT     0.9993    0.9983    0.9988      3000
+    SEVERE_TREMOR_SHAKE     0.9983    0.9963    0.9973      3000
+COMBINED_DISTRESS_ALERT     0.9970    0.9997    0.9983      3000
+
+               accuracy                         0.9983     24000
+              macro avg     0.9983    0.9983    0.9983     24000
+           weighted avg     0.9983    0.9983    0.9983     24000
+
+--- Binary Report (SAFE_NORMAL vs CARE_ALERT) ---
+              precision    recall  f1-score   support
+
+ SAFE_NORMAL     0.9982    0.9983    0.9983      6000
+  CARE_ALERT     0.9994    0.9994    0.9994     18000
+
+    accuracy                         0.9991     24000
+   macro avg     0.9988    0.9989    0.9988     24000
+weighted avg     0.9991    0.9991    0.9991     24000
+
+--- Real/Hybrid Hardware Holdout ---
+{
+  "hybrid_real_imu": {
+    "samples": 3,
+    "expected_class": "RESTING",
+    "accuracy": 1.0,
+    "predicted_distribution": {
+      "RESTING": 3
+    }
+  }
+}

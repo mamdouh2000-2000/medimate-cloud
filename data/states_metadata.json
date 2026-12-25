@@ -1,0 +1,298 @@
+{
+  "0": {
+    "state_id": 0,
+    "state_name": "RESTING_STEADY",
+    "binary_label": 0,
+    "alert_level": 0,
+    "tone": "calm",
+    "gyro_rms_range": [
+      0.1,
+      2.5
+    ],
+    "gyro_hp_rms_range": [
+      0.05,
+      1.4
+    ],
+    "dyn_accel_range": [
+      0.002,
+      0.028
+    ],
+    "dominant_freq_range": [
+      0.2,
+      4.5
+    ],
+    "tremor_ratio_range": [
+      0.06,
+      0.36
+    ],
+    "bpm_range": [
+      60.0,
+      92.0
+    ],
+    "spo2_range": [
+      96.0,
+      99.8
+    ],
+    "display_name": "Calm & Resting",
+    "advice": "Steady hand posture and balanced resting optical pulse. Ready for medication check-ins."
+  },
+  "1": {
+    "state_id": 1,
+    "state_name": "PILL_REACH_GESTURE",
+    "binary_label": 0,
+    "alert_level": 0,
+    "tone": "calm",
+    "gyro_rms_range": [
+      6.0,
+      26.0
+    ],
+    "gyro_hp_rms_range": [
+      0.9,
+      4.2
+    ],
+    "dyn_accel_range": [
+      0.05,
+      0.19
+    ],
+    "dominant_freq_range": [
+      0.4,
+      2.3
+    ],
+    "tremor_ratio_range": [
+      0.05,
+      0.28
+    ],
+    "bpm_range": [
+      64.0,
+      96.0
+    ],
+    "spo2_range": [
+      95.8,
+      99.8
+    ],
+    "display_name": "Deliberate Hand Reach",
+    "advice": "Smooth, purposeful hand movement (0.4-2.3 Hz) typical of reaching for a pill bottle or glass of water."
+  },
+  "2": {
+    "state_id": 2,
+    "state_name": "ACTIVE_MOVEMENT",
+    "binary_label": 1,
+    "alert_level": 1,
+    "tone": "advisory",
+    "gyro_rms_range": [
+      30.0,
+      82.0
+    ],
+    "gyro_hp_rms_range": [
+      3.5,
+      11.0
+    ],
+    "dyn_accel_range": [
+      0.16,
+      0.45
+    ],
+    "dominant_freq_range": [
+      0.8,
+      2.9
+    ],
+    "tremor_ratio_range": [
+      0.1,
+      0.34
+    ],
+    "bpm_range": [
+      72.0,
+      102.0
+    ],
+    "spo2_range": [
+      95.0,
+      99.5
+    ],
+    "display_name": "Brisk Arm Movement",
+    "advice": "Wide or fast everyday arm motion detected (non-tremor). Pause briefly before taking an optical pulse reading."
+  },
+  "3": {
+    "state_id": 3,
+    "state_name": "MILD_HAND_TREMOR",
+    "binary_label": 1,
+    "alert_level": 1,
+    "tone": "advisory",
+    "gyro_rms_range": [
+      4.5,
+      17.0
+    ],
+    "gyro_hp_rms_range": [
+      3.0,
+      10.5
+    ],
+    "dyn_accel_range": [
+      0.025,
+      0.115
+    ],
+    "dominant_freq_range": [
+      3.2,
+      8.8
+    ],
+    "tremor_ratio_range": [
+      0.46,
+      0.82
+    ],
+    "bpm_range": [
+      68.0,
+      102.0
+    ],
+    "spo2_range": [
+      95.2,
+      99.6
+    ],
+    "display_name": "Mild Hand Tremor",
+    "advice": "Mild repetitive 3-9 Hz wrist oscillation detected above baseline. Rest your forearm gently on a table."
+  },
+  "4": {
+    "state_id": 4,
+    "state_name": "ELEVATED_PULSE",
+    "binary_label": 1,
+    "alert_level": 1,
+    "tone": "advisory",
+    "gyro_rms_range": [
+      0.2,
+      6.5
+    ],
+    "gyro_hp_rms_range": [
+      0.1,
+      2.5
+    ],
+    "dyn_accel_range": [
+      0.003,
+      0.055
+    ],
+    "dominant_freq_range": [
+      0.3,
+      3.8
+    ],
+    "tremor_ratio_range": [
+      0.08,
+      0.36
+    ],
+    "bpm_range": [
+      106.0,
+      142.0
+    ],
+    "spo2_range": [
+      95.0,
+      99.5
+    ],
+    "display_name": "Elevated Heart Rate",
+    "advice": "Experimental optical pulse estimate is elevated while hands remain calm. Sit comfortably and take slow breaths."
+  },
+  "5": {
+    "state_id": 5,
+    "state_name": "LOW_SPO2_ALERT",
+    "binary_label": 1,
+    "alert_level": 2,
+    "tone": "urgent",
+    "gyro_rms_range": [
+      0.2,
+      6.5
+    ],
+    "gyro_hp_rms_range": [
+      0.1,
+      2.6
+    ],
+    "dyn_accel_range": [
+      0.003,
+      0.06
+    ],
+    "dominant_freq_range": [
+      0.3,
+      3.8
+    ],
+    "tremor_ratio_range": [
+      0.08,
+      0.36
+    ],
+    "bpm_range": [
+      65.0,
+      110.0
+    ],
+    "spo2_range": [
+      86.5,
+      92.8
+    ],
+    "display_name": "Low Optical SpO2 Est.",
+    "advice": "Experimental optical SpO2 estimate dipped below 93%. Re-check finger placement and verify with a certified pulse oximeter."
+  },
+  "6": {
+    "state_id": 6,
+    "state_name": "SEVERE_TREMOR_SHAKE",
+    "binary_label": 1,
+    "alert_level": 2,
+    "tone": "urgent",
+    "gyro_rms_range": [
+      18.0,
+      56.0
+    ],
+    "gyro_hp_rms_range": [
+      12.0,
+      36.0
+    ],
+    "dyn_accel_range": [
+      0.11,
+      0.38
+    ],
+    "dominant_freq_range": [
+      3.8,
+      11.8
+    ],
+    "tremor_ratio_range": [
+      0.58,
+      0.94
+    ],
+    "bpm_range": [
+      96.0,
+      136.0
+    ],
+    "spo2_range": [
+      94.0,
+      99.2
+    ],
+    "display_name": "Rapid Hand Shaking",
+    "advice": "Sustained rapid hand oscillation (4-12 Hz) paired with elevated pulse. Sit down, rest both hands, and notify a caregiver if needed."
+  },
+  "7": {
+    "state_id": 7,
+    "state_name": "COMBINED_DISTRESS_ALERT",
+    "binary_label": 1,
+    "alert_level": 2,
+    "tone": "urgent",
+    "gyro_rms_range": [
+      38.0,
+      108.0
+    ],
+    "gyro_hp_rms_range": [
+      26.0,
+      70.0
+    ],
+    "dyn_accel_range": [
+      0.28,
+      0.78
+    ],
+    "dominant_freq_range": [
+      4.2,
+      12.4
+    ],
+    "tremor_ratio_range": [
+      0.65,
+      0.98
+    ],
+    "bpm_range": [
+      128.0,
+      174.0
+    ],
+    "spo2_range": [
+      86.0,
+      93.0
+    ],
+    "display_name": "Combined Biometric Alert",
+    "advice": "High-intensity shake/motion combined with very high pulse and dipped optical SpO2. Stop activity, rest safely, and contact caregiver."
+  }
+}

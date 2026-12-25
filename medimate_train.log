@@ -1,0 +1,40 @@
+nohup: ignoring input
+Matplotlib is building the font cache; this may take a moment.
+/usr/lib/python3/dist-packages/sklearn/utils/__init__.py:16: UserWarning: A NumPy version >=1.23.5 and <2.5.0 is required for this version of SciPy (detected version 2.5.4)
+  from scipy.sparse import issparse
+[1/4] Loading MediMate 8-state dataset...
+      Synthetic rows: 120,000 | Real/Hybrid holdout rows: 3
+[2/4] Training RandomForestClassifier (warm-start 10->80 trees, n_jobs=1)...
+      Trees=10 | Train Macro-F1=0.9988 | Val Macro-F1=0.9984 | Val LogLoss=0.0213
+      Trees=20 | Train Macro-F1=0.9990 | Val Macro-F1=0.9986 | Val LogLoss=0.0173
+      Trees=40 | Train Macro-F1=0.9991 | Val Macro-F1=0.9985 | Val LogLoss=0.0166
+      Trees=60 | Train Macro-F1=0.9990 | Val Macro-F1=0.9984 | Val LogLoss=0.0173
+      Trees=80 | Train Macro-F1=0.9990 | Val Macro-F1=0.9983 | Val LogLoss=0.0173
+      [LATENCY] Compiled Fast-Forest: 0.1735 ms/sample (879 KB) vs sklearn 26.247 ms | max_diff=9.77e-09
+[3/4] Computing 8-class, binary, calibration & real-hardware metrics...
+[4/4] Generating 9 publication evaluation charts, CSV matrices & model...
+
+================ MEDIMATE TRAINING COMPLETE ================
+Runtime             : 128.7s
+8-Class Acc         : 99.83% | Macro F1: 0.9983 | ROC-AUC: 1.0000
+Binary Acc          : 99.91% | Macro F1: 0.9988 | Brier: 0.00125
+Fast-Forest Latency : 0.1735 ms / sample (sklearn: 26.247 ms)
+Real Holdout        : {'hybrid_real_imu': {'samples': 3, 'expected_class': 'RESTING', 'accuracy': 1.0, 'predicted_distribution': {'RESTING': 3}}}
+Model saved         : /home/admin/NEXTRONIC_CareBand/models/medimate_model.joblib (0.54 MB)
+Reports dir         : /home/admin/NEXTRONIC_CareBand/reports (14 files)
+  - 01_sensor_calibration_distributions.png
+  - 02_state_operating_ranges.png
+  - 03_confusion_matrix_multiclass.png
+  - 04_confusion_matrix_binary.png
+  - 05_per_class_precision_recall_f1.png
+  - 06_training_curves_f1_loss.png
+  - 07_roc_and_probability_calibration.png
+  - 08_feature_importance_and_correlation.png
+  - 09_real_hardware_validation.png
+  - classification_report.csv
+  - classification_report.txt
+  - confusion_matrix_8class.csv
+  - confusion_matrix_binary.csv
+  - metrics_summary.json
+============================================================
+

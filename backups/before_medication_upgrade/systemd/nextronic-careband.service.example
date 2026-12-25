@@ -1,0 +1,16 @@
+[Unit]
+Description=NEXTRONIC CareBand local sensor logger
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=YOUR_PI_USERNAME
+WorkingDirectory=/home/YOUR_PI_USERNAME/NEXTRONIC_CareBand
+ExecStart=/home/YOUR_PI_USERNAME/NEXTRONIC_CareBand/.venv/bin/python /home/YOUR_PI_USERNAME/NEXTRONIC_CareBand/main.py --run
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

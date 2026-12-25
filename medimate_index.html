@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediMate — Smart Wearable Glove for Medication Adherence Using Voice-Guided AI and Computer Vision</title>
+  <style>
+    :root {
+      --bg: #040914;
+      --bg-grad:
+        radial-gradient(circle at 10% 8%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(139, 92, 246, 0.09), transparent 42%),
+        #040914;
+      --panel: rgba(13, 22, 40, 0.88);
+      --surface: #070f1f;
+      --border: rgba(148, 163, 184, 0.17);
+      --text: #f1f5f9;
+      --soft: #cbd5e1;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --violet: #a78bfa;
+      --radius: 18px;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+    * { box-sizing: border-box; font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg-grad); background-attachment: fixed;
+      color: var(--text); min-height: 100vh; line-height: 1.5;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #070d1b; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+
+    .app { max-width: 1480px; margin: 0 auto; padding: 20px 24px 72px; }
+    @media (max-width: 768px) { .app { padding: 14px 12px 54px; } }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      background: var(--panel); backdrop-filter: blur(16px); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 22px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 15px; max-width: 780px; }
+    .brand-logo {
+      width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0;
+      background: linear-gradient(135deg, #059669, #0284c7);
+      display: grid; place-items: center; font-weight: 900; font-size: 1.2rem; color: #fff;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.34); letter-spacing: 0.5px;
+    }
+    .brand h1 { margin: 0; font-size: 1.32rem; font-weight: 900; letter-spacing: -0.2px; }
+    .brand .subtitle { margin: 3px 0 0; font-size: 0.84rem; color: #7dd3fc; font-weight: 600; }
+    .brand .net-sub { margin: 3px 0 0; font-size: 0.75rem; color: var(--muted); }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700; border: 1px solid rgba(148,163,184,0.24);
+      background: rgba(30,41,59,0.72); color: #cbd5e1; white-space: nowrap;
+    }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .pill.ok { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+    .pill.ok .dot { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .pill.info { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.45); }
+    .pill.info .dot { background: var(--cyan); }
+    .pill.warn { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.45); }
+    .pill.warn .dot { background: var(--amber); }
+    .pill.danger { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.5); }
+    .pill.danger .dot { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 16px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: #0a1224; color: var(--soft);
+      padding: 9px 16px; border-radius: 10px; font-weight: 700; font-size: 0.83rem;
+      cursor: pointer; transition: 0.18s;
+    }
+    .tab-btn:hover { border-color: var(--cyan); color: #fff; }
+    .tab-btn.active { background: rgba(16,185,129,0.18); border-color: var(--emerald); color: #fff; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button.btn, a.btn, label.btn {
+      border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 0.8rem;
+      cursor: pointer; transition: 0.16s; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
+    }
+    button.btn:hover, a.btn:hover, label.btn:hover { filter: brightness(1.09); transform: translateY(-1px); }
+    .btn-ok { background: var(--emerald); color: #022c22; }
+    .btn-cyan { background: var(--cyan); color: #082f49; }
+    .btn-warn { background: var(--amber); color: #271500; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-violet { background: var(--violet); color: #1e1b4b; }
+    .btn-ghost { background: #1e293b; color: #e2e8f0; border: 1px solid var(--border); }
+
+    .alert-banner {
+      display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding: 14px 20px; border-radius: 15px; margin-bottom: 18px;
+      background: linear-gradient(90deg, rgba(153,27,27,0.92), rgba(220,38,38,0.88));
+      border: 1px solid #f87171; color: #fff; animation: pulseRed 1.2s infinite alternate;
+    }
+    .alert-banner.warn-mode {
+      background: linear-gradient(90deg, rgba(146,64,14,0.86), rgba(217,119,6,0.78));
+      border-color: #fbbf24; animation: none;
+    }
+    .alert-banner.show { display: flex; }
+    @keyframes pulseRed { from { box-shadow: 0 0 8px rgba(239,68,68,0.3); } to { box-shadow: 0 0 24px rgba(239,68,68,0.85); } }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .section-block { margin-bottom: 24px; }
+    .section-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 10px; margin-bottom: 12px; padding-bottom: 7px; border-bottom: 1px solid rgba(148,163,184,0.14);
+    }
+    .eyebrow { font-size: 0.71rem; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; color: var(--emerald); }
+    .stitle { margin: 2px 0 0; font-size: 1.12rem; font-weight: 800; color: #f8fafc; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .card-head h3 { margin: 0; font-size: 0.98rem; font-weight: 800; color: #f8fafc; }
+    .card-sub { font-size: 0.77rem; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+    @media (max-width: 1120px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 580px) { .grid-4 { grid-template-columns: 1fr; } }
+
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 19px; position: relative; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .kpi::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--emerald), var(--cyan)); }
+    .kpi .kl { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi .kv { font-size: 1.76rem; font-weight: 800; margin: 7px 0 3px; letter-spacing: -0.4px; }
+    .kpi .ks { font-size: 0.75rem; color: var(--soft); }
+
+    .status-strip { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 960px) { .status-strip { grid-template-columns: 1fr; } }
+
+    /* Hardware Status Cards */
+    .hw-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 17px; position: relative; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .hw-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: #475569; }
+    .hw-card.online::before { background: linear-gradient(90deg, #10b981, #34d399); }
+    .hw-card.warn::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .hw-card.offline::before { background: linear-gradient(90deg, #ef4444, #991b1b); }
+    .hw-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .hw-name { font-weight: 800; font-size: 0.9rem; color: #f8fafc; }
+    .hw-meta { font-size: 0.73rem; color: var(--muted); font-family: Consolas, monospace; margin-bottom: 6px; word-break: break-word; }
+    .hw-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; font-size: 0.75rem; color: var(--soft); font-family: Consolas, monospace; }
+    .hw-kv span b { color: #f8fafc; }
+
+    /* Hospital Bedside Cardiac Pulse Monitor */
+    .ecg-card {
+      background: linear-gradient(160deg, rgba(4, 16, 20, 0.96), rgba(7, 14, 29, 0.96));
+      border: 1px solid rgba(16, 185, 129, 0.34); border-radius: var(--radius);
+      padding: 16px 18px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 0 38px rgba(16, 185, 129, 0.05);
+      margin-bottom: 18px;
+    }
+    .ecg-layout { display: grid; grid-template-columns: minmax(0, 1fr) 245px; gap: 16px; align-items: stretch; }
+    @media (max-width: 900px) { .ecg-layout { grid-template-columns: 1fr; } }
+    .ecg-screen { position: relative; border-radius: 13px; overflow: hidden; border: 1px solid rgba(16, 185, 129, 0.25); background: #020a0d; min-height: 195px; }
+    #ecgCanvas { width: 100%; height: 198px; display: block; }
+    .ecg-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px;
+      pointer-events: none; font-family: Consolas, monospace; font-size: 0.85rem; font-weight: 700;
+      letter-spacing: 0.8px; color: #fcd34d; text-shadow: 0 2px 12px #000;
+    }
+    .ecg-overlay.hide { display: none; }
+    .ecg-side {
+      background: rgba(2, 10, 13, 0.86); border: 1px solid rgba(16, 185, 129, 0.22);
+      border-radius: 13px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .ecg-bpm-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .ecg-bpm-num { font-size: 3.1rem; line-height: 1; font-weight: 900; color: #10b981; font-family: Consolas, monospace; text-shadow: 0 0 20px rgba(16, 185, 129, 0.35); }
+    .ecg-bpm-num.off { color: #64748b; text-shadow: none; }
+    .ecg-heart { width: 28px; height: 28px; fill: #ef4444; filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.6)); transform-origin: center; }
+    .ecg-heart.beating { animation: heartPulse 0.8s infinite ease-in-out; }
+    .ecg-heart.off { fill: #475569; filter: none; }
+    @keyframes heartPulse { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.26); } 30% { transform: scale(0.98); } 45% { transform: scale(1.16); } 65% { transform: scale(1); } }
+    .ecg-substats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; font-family: Consolas, monospace; font-size: 0.77rem; color: var(--soft); }
+    .ecg-substats .box { background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px; }
+    .ecg-substats .box strong { display: block; font-size: 1rem; color: #38bdf8; }
+    .ecg-modes { display: flex; gap: 5px; margin-top: 10px; }
+    .ecg-modes button { flex: 1; border: 1px solid var(--border); background: #07131a; color: var(--muted); border-radius: 7px; padding: 4px 6px; font-size: 0.71rem; font-weight: 700; cursor: pointer; }
+    .ecg-modes button.active { background: rgba(16, 185, 129, 0.22); border-color: #10b981; color: #d1fae5; }
+
+    /* Simulator Buttons */
+    .sim-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 1000px) { .sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sim-btn {
+      text-align: left; padding: 11px 13px; border-radius: 12px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      transition: 0.16s; display: flex; flex-direction: column; gap: 3px;
+    }
+    .sim-btn:hover { border-color: var(--cyan); transform: translateY(-2px); background: #0d1a33; }
+    .sim-btn.active { border-color: var(--amber); background: rgba(245,158,11,0.16); box-shadow: 0 0 14px rgba(245,158,11,0.20); }
+    .sim-btn .st { font-weight: 800; font-size: 0.84rem; }
+    .sim-btn .sd { font-size: 0.72rem; color: var(--muted); }
+
+    .prob-row { display: grid; grid-template-columns: 180px 1fr 48px; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 0.77rem; }
+    .bar-bg { height: 8px; background: #070d1b; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fg { height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #10b981); transition: width 0.22s; }
+
+    .advice-list { margin: 8px 0 0; padding-left: 18px; color: var(--soft); font-size: 0.85rem; }
+    .advice-list li { margin-bottom: 5px; }
+    .tip-box { margin-top: 10px; padding: 11px 13px; border-radius: 10px; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); font-size: 0.82rem; }
+
+    canvas.graph { width: 100%; height: 220px; display: block; background: var(--surface); border: 1px solid rgba(148,163,184,0.13); border-radius: 12px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 11px; font-size: 0.75rem; color: var(--soft); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+    .legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .chat-feed {
+      height: 245px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
+      padding: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 11px;
+    }
+    .msg { max-width: 85%; padding: 9px 13px; border-radius: 12px; font-size: 0.86rem; word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.35); color: #e0f2fe; }
+    .msg.assistant { align-self: flex-start; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.35); color: #d1fae5; }
+    .msg .mm { font-size: 0.69rem; color: var(--muted); font-weight: 700; margin-bottom: 3px; display: flex; justify-content: space-between; gap: 10px; }
+
+    /* Vision Result Box */
+    .vision-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start;
+    }
+    @media (max-width: 780px) { .vision-box { grid-template-columns: 1fr; } }
+    .vision-img { width: 100%; border-radius: 10px; border: 1px solid var(--border); object-fit: cover; max-height: 240px; cursor: zoom-in; background: #020617; }
+    .vision-report { white-space: pre-wrap; font-size: 0.88rem; line-height: 1.65; color: #e2e8f0; direction: rtl; text-align: right; }
+
+    input[type="text"], input[type="password"], input[type="number"], select {
+      background: var(--surface); border: 1px solid #334155; color: var(--text);
+      padding: 9px 12px; border-radius: 10px; font-size: 0.85rem; outline: none;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 0.8rem; font-weight: 700; color: var(--soft); display: flex; justify-content: space-between; }
+
+    .table-wrap { overflow-x: auto; max-height: 430px; overflow-y: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #091224; color: var(--cyan); font-weight: 700; position: sticky; top: 0; z-index: 2; }
+    tr:hover td { background: rgba(56,189,248,0.05); }
+
+    .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 960px) { .gallery { grid-template-columns: 1fr; } }
+    .img-card { background: var(--panel); border: 1px solid var(--border); border-radius: 15px; padding: 13px; display: flex; flex-direction: column; gap: 9px; }
+    .img-card img { width: 100%; border-radius: 9px; background: #fff; cursor: zoom-in; border: 1px solid var(--border); }
+
+    #lightbox {
+      position: fixed; inset: 0; background: rgba(3,7,18,0.92); z-index: 1000;
+      display: none; align-items: center; justify-content: center; flex-direction: column; padding: 24px;
+    }
+    #lightbox.show { display: flex; }
+    #lightbox img { max-width: 95vw; max-height: 84vh; border-radius: 12px; background: #fff; }
+
+    #toast {
+      position: fixed; bottom: 22px; right: 22px; z-index: 999; display: none;
+      background: #0f172a; color: #f8fafc; border: 1px solid var(--emerald);
+      padding: 11px 16px; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.6); font-size: 0.85rem; font-weight: 600;
+    }
+    #toast.show { display: block; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" id="brandBadge">MM</div>
+      <div>
+        <h1 id="brandTitle">MediMate</h1>
+        <p class="subtitle" id="brandSubtitle">Smart Wearable Glove for Medication Adherence Using Voice-Guided AI and Computer Vision</p>
+        <p class="net-sub" id="netInfo">Single MPU6500/6050 &middot; MAX30100/102 PPG &middot; Pi Camera V2 + Mobile Vision &middot; Fast-Forest ML &middot; Gemini Live</p>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill" id="wsPill"><span class="dot"></span>Connecting...</span>
+      <span class="pill info" id="latPill"><span class="dot"></span>Response: -- ms</span>
+      <span class="pill ok" id="topAccPill"><span class="dot"></span>AI Acc: --%</span>
+      <span class="pill info" id="voicePill"><span class="dot"></span>Voice: Auto</span>
+      <span class="pill ok" id="levelPill"><span class="dot"></span>CALM</span>
+    </div>
+  </header>
+
+  <!-- ACTIVE ALERT BANNER -->
+  <div class="alert-banner" id="alertBanner">
+    <div>
+      <strong style="font-size:1rem;" id="alertTitle">MEDIMATE ALERT</strong>
+      <div id="alertDesc" style="font-size:0.84rem;margin-top:3px;"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-ghost" onclick="sendCmd('stop_simulation')">Return to Live</button>
+      <button class="btn btn-warn" onclick="sendCmd('calibrate')">Recalibrate Glove</button>
+    </div>
+  </div>
+
+  <!-- NAVIGATION & QUICK ACTIONS -->
+  <div class="toolbar">
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="live" onclick="openTab('live')">Live Monitor &amp; Vitals</button>
+      <button class="tab-btn" data-tab="meds" onclick="openTab('meds')">Medications &amp; Vision AI (<span id="medCountBadge">0</span>)</button>
+      <button class="tab-btn" data-tab="manual" onclick="openTab('manual')">Manual Sensor Lab</button>
+      <button class="tab-btn" data-tab="results" onclick="openTab('results')">AI Results &amp; Confusion Matrix</button>
+      <button class="tab-btn" data-tab="logs" onclick="openTab('logs')">Voice &amp; Event History</button>
+<button class="tab-btn" data-tab="settings" onclick="openTab('settings'); loadSettingsPanel();">⚙️ Settings (Telegram &amp; Audio)</button>
+    </nav>
+    <div class="actions">
+      <button class="btn btn-cyan" onclick="openTab('results')">Model Results (<span id="topAccTag">--%</span>)</button>
+      <button class="btn btn-ok" onclick="sendCmd('calibrate')">Calibrate</button>
+      <button class="btn btn-violet" onclick="downloadExcel()">Export Excel (.xlsx)</button>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 1: LIVE MONITOR, HARDWARE STATUS, ECG, GRAPHS, SIM & VOICE         -->
+  <!-- ====================================================================== -->
+  <section id="tab-live" class="tab-panel active">
+
+    <!-- Top Results & Adherence Summary Strip -->
+    <div class="status-strip">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Active Glove State &amp; Real-Time Edge ML Speed</h3>
+            <div class="card-sub" id="srcIndicator">Live Background Engine (Single MPU + MAX30100/102 + Fast-Forest)</div>
+          </div>
+          <span class="pill ok" id="statePill"><span class="dot"></span>RESTING_STEADY (100%)</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;">
+          <div style="font-size:1.38rem;font-weight:800;color:#f8fafc;" id="bigStateName">Calm &amp; Resting</div>
+          <div class="pills">
+            <span class="pill ok" id="respTimeChip"><span class="dot"></span>Response: -- ms</span>
+            <span class="pill info" id="accChip"><span class="dot"></span>8-Class Acc: --%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Medication Adherence &amp; Next Scheduled Dose</h3>
+            <div class="card-sub">Synchronized across Voice, Web Dashboard, LCD &amp; Telegram</div>
+          </div>
+          <span class="pill ok" id="adhPill"><span class="dot"></span>0% Today</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;">
+          <div>
+            <div style="font-size:1.12rem;font-weight:800;color:#7dd3fc;" id="nextDoseText">No medications scheduled yet</div>
+            <div style="font-size:0.78rem;color:var(--muted);" id="nextDoseSub">Add medicines in Medications &amp; Vision AI or via Telegram /addmed</div>
+          </div>
+          <div style="display:flex;gap:7px;">
+            <button class="btn btn-ok" onclick="quickTakeMed()">Confirm Dose</button>
+            <button class="btn btn-cyan" onclick="openTab('meds')">Scan Medicine</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Connected Hardware & Raw Per-Sensor Strip (Honest Online/Offline) -->
+    <div class="section-block">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Glove Hardware Diagnostics</div>
+          <h2 class="stitle">Connected I2C Sensors, Camera, LCD &amp; USB Headphones</h2>
+        </div>
+        <span class="pill info" id="hwSummaryPill"><span class="dot"></span>Checking Hardware...</span>
+      </div>
+      <div class="grid-3">
+        <div class="hw-card offline" id="hwCardMpu">
+          <div class="hw-top"><span class="hw-name">Hand Motion IMU (Single MPU)</span><span class="pill danger" id="hwPillMpu"><span class="dot"></span>OFFLINE</span></div>
+          <div class="hw-meta" id="hwMetaMpu">Addr: 0x68 | WHO: -- | Cal: pending</div>
+          <div class="hw-kv">
+            <span>Gyro: <b id="hwMpuGyro">--</b> dps</span><span>HP: <b id="hwMpuHp">--</b> dps</span>
+            <span>Accel: <b id="hwMpuAcc">--</b> g</span><span>Freq: <b id="hwMpuFreq">--</b> Hz</span>
+          </div>
+        </div>
+
+        <div class="hw-card offline" id="hwCardMax">
+          <div class="hw-top"><span class="hw-name">Optical Pulse (MAX30100/102)</span><span class="pill danger" id="hwPillMax"><span class="dot"></span>OFFLINE</span></div>
+          <div class="hw-meta" id="hwMetaMax">Addr: 0x57 | Chip: -- | Finger: No</div>
+          <div class="hw-kv">
+            <span>BPM: <b id="hwMaxBpm">--</b></span><span>SpO2: <b id="hwMaxSpo2">--</b></span>
+            <span>IR: <b id="hwMaxIr">0</b></span><span>RED: <b id="hwMaxRed">0</b></span>
+          </div>
+        </div>
+
+        <div class="hw-card offline" id="hwCardPer">
+          <div class="hw-top"><span class="hw-name">Camera, LCD &amp; USB Audio</span><span class="pill warn" id="hwPillPer"><span class="dot"></span>CHECKING</span></div>
+          <div class="hw-meta" id="hwMetaCam">Cam: Checking... | LCD: --</div>
+          <div class="hw-meta" id="hwMetaMic">Mic: Not connected</div>
+          <div class="hw-meta" id="hwMetaSpk">Headphones: Not connected</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Sleek Honest KPI Cards -->
+    <div class="section-block">
+      <div class="grid-4">
+        <div class="kpi">
+          <div class="kl">Glove Motion (MPU6500/6050)</div>
+          <div class="kv" id="kpiGyro" style="color:var(--cyan);">-- dps</div>
+          <div class="ks" id="kpiGyroSub">HP: -- dps | Accel: -- g | Temp: --</div>
+        </div>
+        <div class="kpi">
+          <div class="kl">Optical Pulse (MAX30100/102)</div>
+          <div class="kv" id="kpiBpm" style="color:var(--emerald);">-- BPM</div>
+          <div class="ks" id="kpiPpgSub">SpO2: -- (Place finger on sensor)</div>
+        </div>
+        <div class="kpi">
+          <div class="kl">Hand Steadiness &amp; Tremor Risk</div>
+          <div class="kv" id="kpiSteady" style="color:var(--violet);">100 %</div>
+          <div class="ks" id="kpiTremorSub">Tremor Risk: 0% | Band Ratio: 0.0</div>
+        </div>
+        <div class="kpi">
+          <div class="kl">Today's Medication Adherence</div>
+          <div class="kv" id="kpiAdh" style="color:var(--amber);">0 / 0</div>
+          <div class="ks" id="kpiAdhSub">0% completed | Vision Scans: 0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hospital Bedside Heart-Rate & PPG Sweep Monitor -->
+    <div class="ecg-card">
+      <div class="card-head" style="margin-bottom:10px;">
+        <div>
+          <h3 style="color:#6ee7b7;letter-spacing:0.3px;">Hospital Bedside Cardiac Pulse Monitor (BPM-Synced Trace &middot; Optical PPG)</h3>
+          <div class="card-sub">Experimental bedside-style waveform driven strictly by real MAX30100/102 finger readings (or Simulation). Flatlines when no finger is detected.</div>
+        </div>
+        <span class="pill warn" id="ecgStatusPill"><span class="dot"></span>NO FINGER</span>
+      </div>
+      <div class="ecg-layout">
+        <div class="ecg-screen">
+          <canvas id="ecgCanvas"></canvas>
+          <div class="ecg-overlay" id="ecgOverlay">NO FINGER DETECTED — PLACE FINGER ON MAX30100/102</div>
+        </div>
+        <div class="ecg-side">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;color:#6ee7b7;font-weight:700;">
+              <span>HEART RATE (BPM)</span>
+              <svg class="ecg-heart off" id="ecgHeart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+            <div class="ecg-bpm-row">
+              <div class="ecg-bpm-num off" id="ecgBpmVal">--</div>
+              <div style="font-size:0.8rem;color:var(--muted);font-family:Consolas,monospace;" id="ecgChipTag">MAX</div>
+            </div>
+          </div>
+          <div class="ecg-substats">
+            <div class="box">SpO2 Est.<strong id="ecgSpo2Val">--%</strong></div>
+            <div class="box">IR Raw<strong id="ecgIrVal" style="color:#fb7185;">0</strong></div>
+          </div>
+          <div class="ecg-modes">
+            <button id="ecgBtn-both" class="active" onclick="setEcgMode('both')">ECG+PPG</button>
+            <button id="ecgBtn-ecg" onclick="setEcgMode('ecg')">Pulse</button>
+            <button id="ecgBtn-ppg" onclick="setEcgMode('ppg')">PPG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Real-Time Sensor Graphs -->
+    <div class="section-block">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Real-Time Telemetry Streams</div>
+          <h2 class="stitle">Single-MPU Kinematics, Hand Steadiness &amp; Optical PPG Vitals</h2>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>1. MPU Gyroscope RMS &amp; High-Pass Tremor (dps)</h3>
+            <div class="legend"><span><i style="background:#38bdf8"></i>Gyro RMS</span><span><i style="background:#f59e0b"></i>HP Tremor (>2Hz)</span></div>
+          </div>
+          <canvas class="graph" id="gGyro"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>2. Dynamic Accel (g &times; 100) &amp; Oscillation Freq (Hz)</h3>
+            <div class="legend"><span><i style="background:#10b981"></i>Accel &times;100</span><span><i style="background:#a78bfa"></i>Dom Freq (Hz)</span></div>
+          </div>
+          <canvas class="graph" id="gAccel"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>3. Hand Steadiness vs Tremor Risk (%)</h3>
+            <div class="legend"><span><i style="background:#10b981"></i>Steadiness %</span><span><i style="background:#ef4444"></i>Tremor Risk %</span></div>
+          </div>
+          <canvas class="graph" id="gSteady"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>4. Optical PPG Wave, BPM &amp; SpO2</h3>
+            <div class="legend"><span><i style="background:#fb7185"></i>PPG Wave</span><span><i style="background:#10b981"></i>BPM</span><span><i style="background:#38bdf8"></i>SpO2 %</span></div>
+          </div>
+          <canvas class="graph" id="gPpg"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7-State Interactive Biometric Simulator -->
+    <div class="section-block">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Interactive 7-State Glove &amp; Biometric Simulator</h3>
+            <div class="card-sub">Click any state to test the compiled Fast-Forest model, bedside cardiac monitor, live graphs &amp; MediMate voice alerts</div>
+          </div>
+          <button class="btn btn-ok" onclick="sendCmd('stop_simulation')">Return to Live Glove</button>
+        </div>
+        <div class="sim-grid" id="simGrid"></div>
+      </div>
+    </div>
+
+    <!-- Guidance + 8-Class Live Probabilities -->
+    <div class="section-block">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Care Guidance &amp; Safety Steps</h3>
+              <div class="card-sub">Non-diagnostic wearable prototype guidance tailored to the active state</div>
+            </div>
+            <span class="pill ok" id="guidePill"><span class="dot"></span>CALM</span>
+          </div>
+          <div style="font-size:0.9rem;font-weight:700;color:#f8fafc;" id="guideHeadline">Steady hand posture and balanced resting pulse.</div>
+          <ul class="advice-list" id="guideSteps"></ul>
+          <div class="tip-box"><strong style="color:var(--cyan);">MediMate Tip:</strong> <span id="guideTip">Follow your scheduled medication reminders.</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Live 8-Class Fast-Forest Probabilities</h3>
+              <div class="card-sub">Real-time compiled Random Forest probabilities across all 8 glove states</div>
+            </div>
+            <span class="pill info" id="confPill"><span class="dot"></span>Conf: 100%</span>
+          </div>
+          <div id="probBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MediMate Gemini Live Background Voice Studio (Headphones Mode, No Anti-Echo) -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>MediMate Voice Companion (Wake-Word Standby + Proactive Reminders)</h3>
+          <div class="card-sub">Say <strong>&ldquo;MediMate&rdquo; / &ldquo;ميدي ميت&rdquo; / &ldquo;Assistant&rdquo;</strong> to wake, <strong>&ldquo;Stop&rdquo; / &ldquo;ستوب&rdquo;</strong> to sleep. Auto-wakes on medication reminders &amp; urgent alerts.</div>
+        </div>
+        <div class="actions">
+          <input type="password" id="apiKeyInput" placeholder="GEMINI_API_KEY (optional)" style="width:205px;padding:7px 10px;font-size:0.78rem;" />
+          <button class="btn btn-warn" onclick="saveApiKey()">Save Key</button>
+          <button class="btn btn-ok" onclick="sendCmd('wake_voice')">Connect Voice</button>
+          <button class="btn btn-ghost" onclick="sendCmd('sleep_voice')">Standby</button>
+          <button class="btn btn-ok" id="muteBtn" onclick="sendCmd('toggle_mute')">Mic Active</button>
+        </div>
+      </div>
+      <div class="chat-feed" id="chatFeed">
+        <div class="msg assistant">
+          <div class="mm"><span>MediMate</span><span>Ready</span></div>
+          MediMate background monitoring is active. Speak through your headphones once connected, or type a message below.
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <input type="text" id="chatInput" style="flex:1;" placeholder="Ask MediMate (e.g., 'إيه حالتي دلوقتي؟' or 'أخدت الدواء' or 'ابعت التقرير لتليجرام')..." onkeydown="if(event.key==='Enter') sendChat()" />
+        <button class="btn btn-cyan" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 2: MEDICATIONS SCHEDULE + GEMINI VISION SCANNER (PI + MOBILE)      -->
+  <!-- ====================================================================== -->
+  <section id="tab-meds" class="tab-panel">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Computer Vision &amp; Adherence Center</div>
+        <h2 class="stitle">Medication Box Identification (Pi Camera V2 + Mobile Camera) &amp; Daily Schedule</h2>
+      </div>
+      <div class="actions">
+        <button class="btn btn-cyan" onclick="sendCmd('send_telegram_report')">Send Excel to Telegram</button>
+        <button class="btn btn-ok" onclick="downloadExcel()">Download Excel (.xlsx)</button>
+      </div>
+    </div>
+
+    <!-- Gemini Vision Scanner Card -->
+    <div class="card section-block">
+      <div class="card-head">
+        <div>
+          <h3>MediMate Vision — AI Medication Identification (Gemini Vision)</h3>
+          <div class="card-sub">Capture from the Raspberry Pi Glove Camera (imx219), snap directly from your mobile phone camera, or upload an image file</div>
+        </div>
+        <span class="pill info" id="visionStatusPill"><span class="dot"></span>Ready to Scan</span>
+      </div>
+      <div class="actions" style="margin-bottom:14px;">
+        <button class="btn btn-ok" id="btnPiScan" onclick="triggerPiScan()">Capture via Glove Camera (Pi V2)</button>
+        <label class="btn btn-cyan">
+          Take Photo (Mobile Camera)
+          <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="uploadVisionFile(this.files[0], 'mobile_camera'); this.value='';" />
+        </label>
+        <label class="btn btn-violet">
+          Upload Image / File
+          <input type="file" accept="image/*" style="display:none;" onchange="uploadVisionFile(this.files[0], 'file_upload'); this.value='';" />
+        </label>
+      </div>
+      <div class="vision-box" id="latestVisionBox">
+        <img id="latestVisionImg" class="vision-img" src="" alt="Scanned Medication" style="display:none;" onclick="zoomImg(this.src, 'Scanned Medication')" />
+        <div id="latestVisionEmpty" style="color:var(--muted);font-size:0.84rem;padding:24px;text-align:center;border:1px dashed var(--border);border-radius:10px;">
+          No scan preview yet.<br/>Use Glove Camera, Mobile Camera, or Upload Image above.
+        </div>
+        <div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <span style="font-size:0.77rem;color:var(--cyan);font-weight:700;" id="latestVisionMeta">Gemini Vision Report</span>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="pill info" id="visionVerifyPill" style="display:none;"><span class="dot"></span>Verified</span>
+              <button class="btn btn-ok" id="btnAddScanned" style="display:none;padding:5px 10px;font-size:0.75rem;" onclick="fillFromScannedMed()">+ Add to Schedule (1-Click)</button>
+            </div>
+          </div>
+          <div class="vision-report" id="latestVisionText">النتيجة هتظهر هنا بالعربي المصري مع مطابقة الجدول، اسم الدواء، المميزات، الأعراض الجانبية، السعر التقريبي، وأقرب البدائل — وتتبعت تلقائيًا على التليجرام.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Medication + Active Schedule -->
+    <div class="grid-2 section-block">
+      <div class="card">
+        <div class="card-head">
+          <h3>Add New Medication Reminder</h3>
+          <button class="btn btn-violet" id="btnLookupMed" style="padding:5px 10px;font-size:0.74rem;" onclick="lookupMedAI()">AI Auto-Fill Drug Info</button>
+        </div>
+        <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+          <input type="text" id="medName" placeholder="Medicine Name (e.g., Concor 5mg)" />
+          <input type="text" id="medDosage" placeholder="Dosage (e.g., 1 tablet)" />
+          <input type="text" id="medTimes" placeholder="24h Times (e.g., 08:00, 20:00)" />
+          <input type="text" id="medDoctor" placeholder="Prescribing Doctor (e.g., Dr. Ahmed)" />
+          <input type="text" id="medNotes" placeholder="Notes (e.g., After breakfast)" />
+          <input type="text" id="medPrice" placeholder="Approx Price (optional / AI-filled)" />
+          <input type="text" id="medBenefits" placeholder="Uses & Benefits (AI-filled)" style="grid-column:1 / -1;" />
+          <input type="text" id="medSideEffects" placeholder="Side Effects & Warnings (AI-filled)" style="grid-column:1 / -1;" />
+          <input type="text" id="medAlternatives" placeholder="Closest Alternatives (AI-filled)" style="grid-column:1 / -1;" />
+        </div>
+        <div class="actions">
+          <button class="btn btn-ok" onclick="addMedication()">Save Medication</button>
+          <button class="btn btn-cyan" onclick="quickTakeMed()">Mark Latest Dose Taken</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Active Medication Schedule</h3></div>
+        <div class="table-wrap" style="max-height:250px;">
+          <table>
+            <thead><tr><th>Medicine</th><th>Dosage</th><th>Times</th><th>Actions</th></tr></thead>
+            <tbody id="medsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Today's Dose Log + Previous Vision Scans -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h3>Today's Dose Adherence Log</h3></div>
+        <div class="table-wrap" style="max-height:300px;">
+          <table>
+            <thead><tr><th>Medicine</th><th>Scheduled</th><th>Status</th><th>Logged At</th><th>Method</th></tr></thead>
+            <tbody id="doseLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Recent Vision Scans History</h3></div>
+        <div class="table-wrap" style="max-height:300px;">
+          <table>
+            <thead><tr><th>Time</th><th>Source</th><th>Photo</th><th>Summary</th></tr></thead>
+            <tbody id="scansBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 3: MANUAL SENSOR LAB (7 SINGLE-MPU + MAX FEATURES)                 -->
+  <!-- ====================================================================== -->
+  <section id="tab-manual" class="tab-panel">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Interactive Model Testing Lab</div>
+        <h2 class="stitle">Manual Sensor Inputs — Dry-Run AI Prediction or Live Inject</h2>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h3>Custom Single-MPU &amp; MAX30100/102 Parameters</h3></div>
+        <div class="grid-2" style="gap:12px;">
+          <div class="field"><label><span>Gyro RMS (dps)</span><strong id="lGyro">0.45</strong></label><input type="range" id="mGyro" min="0" max="115" step="0.5" value="0.45" oninput="syncM('Gyro', this.value)" /></div>
+          <div class="field"><label><span>HP Gyro &gt;2Hz (dps)</span><strong id="lHp">0.25</strong></label><input type="range" id="mHp" min="0" max="75" step="0.25" value="0.25" oninput="syncM('Hp', this.value)" /></div>
+          <div class="field"><label><span>Dyn Accel (g)</span><strong id="lAcc">0.008</strong></label><input type="range" id="mAcc" min="0" max="0.80" step="0.005" value="0.008" oninput="syncM('Acc', this.value)" /></div>
+          <div class="field"><label><span>Dom Freq (Hz)</span><strong id="lFreq">1.2</strong></label><input type="range" id="mFreq" min="0.2" max="12.5" step="0.1" value="1.2" oninput="syncM('Freq', this.value)" /></div>
+          <div class="field"><label><span>Tremor Ratio (3-12Hz)</span><strong id="lTrat">0.18</strong></label><input type="range" id="mTrat" min="0" max="1" step="0.02" value="0.18" oninput="syncM('Trat', this.value)" /></div>
+          <div class="field"><label><span>Heart Rate (BPM)</span><strong id="lBpm">75</strong></label><input type="range" id="mBpm" min="48" max="175" step="1" value="75" oninput="syncM('Bpm', this.value)" /></div>
+          <div class="field" style="grid-column:1 / -1;"><label><span>Optical SpO2 Est. (%)</span><strong id="lSpo2">98.0</strong></label><input type="range" id="mSpo2" min="85" max="100" step="0.5" value="98.0" oninput="syncM('Spo2', this.value)" /></div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;">
+          <button class="btn btn-ghost" onclick="preset(0.45,0.25,0.008,1.2,0.18,75,98)">Resting</button>
+          <button class="btn btn-ghost" onclick="preset(14,2.2,0.10,1.2,0.14,78,98)">Pill Reach</button>
+          <button class="btn btn-ghost" onclick="preset(48,6.5,0.28,1.8,0.20,86,97.5)">Active Move</button>
+          <button class="btn btn-ghost" onclick="preset(10,6.2,0.065,5.6,0.64,84,97.5)">Mild Tremor</button>
+          <button class="btn btn-ghost" onclick="preset(1.8,0.8,0.015,1.4,0.18,124,97.5)">High Pulse</button>
+          <button class="btn btn-ghost" onclick="preset(1.5,0.7,0.014,1.3,0.16,84,89.5)">Low SpO2</button>
+          <button class="btn btn-ghost" onclick="preset(36,22,0.24,7.4,0.78,118,96.5)">Severe Shake</button>
+          <button class="btn btn-ghost" onclick="preset(72,48,0.52,8.8,0.88,154,89)">Distress</button>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-cyan" onclick="manualEval()">Evaluate AI (Dry-Run)</button>
+          <button class="btn btn-danger" onclick="manualInject()">Inject Live</button>
+          <button class="btn btn-ok" onclick="sendCmd('stop_simulation')">Stop Injection</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Prediction &amp; Speed Result</h3><div class="card-sub">Compiled Fast-Forest real-time edge inference</div></div>
+          <span class="pill info" id="manPill"><span class="dot"></span>Awaiting Test</span>
+        </div>
+        <div id="manualOut" style="font-size:0.88rem;color:var(--soft);">
+          Pick a preset or move any slider on the left, then click <strong>Evaluate AI (Dry-Run)</strong> to inspect the predicted state, exact response time (ms), class probabilities, and care steps.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 4: AI RESULTS, CONFUSION MATRIX & 9 HIGH-DPI CHARTS                -->
+  <!-- ====================================================================== -->
+  <section id="tab-results" class="tab-panel">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Machine Learning Evaluation &amp; Calibration</div>
+        <h2 class="stitle">MediMate AI Model Results, Confusion Matrices, Response Time &amp; 9-Chart Gallery</h2>
+      </div>
+      <button class="btn btn-ok" onclick="downloadExcel()">Download Full Excel (.xlsx)</button>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:18px;">
+      <div class="kpi"><div class="kl">8-Class Test Accuracy</div><div class="kv" id="resAcc" style="color:var(--emerald);">--%</div><div class="ks" id="resTestRows">Held-out benchmark</div></div>
+      <div class="kpi"><div class="kl">Macro F1 / ROC-AUC</div><div class="kv" id="resF1" style="color:var(--cyan);">--</div><div class="ks" id="resAuc">ROC-AUC: --</div></div>
+      <div class="kpi"><div class="kl">Edge Response Time (Fast-Forest)</div><div class="kv" id="resLatency" style="color:var(--amber);">-- ms</div><div class="ks" id="resLatSub">Compiled Python bytecode</div></div>
+      <div class="kpi"><div class="kl">Binary Acc (Safe vs Alert)</div><div class="kv" id="resBinAcc" style="color:var(--violet);">--%</div><div class="ks" id="resBrier">Brier Score: --</div></div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:18px;">
+      <div class="card">
+        <div class="card-head">
+          <h3>8-Class Confusion Matrix</h3>
+          <a class="btn btn-ghost" href="/reports/confusion_matrix_8class.csv?download=1">Download CSV</a>
+        </div>
+        <div class="table-wrap" id="cm8Container"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Per-Class Precision, Recall &amp; F1-Score</h3>
+          <a class="btn btn-ghost" href="/reports/classification_report.csv?download=1">Download CSV</a>
+        </div>
+        <div class="table-wrap" id="crContainer"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-head">
+        <div><h3>All Report Artifacts (Direct Download)</h3><div class="card-sub">Every PNG chart, Confusion Matrix CSV, Classification Report TXT/CSV &amp; Metrics JSON from reports/</div></div>
+      </div>
+      <div id="reportFilesList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+    </div>
+
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Visual Evaluation Gallery (9 Publication Charts)</div>
+        <h2 class="stitle">Calibration, Distributions, Matrices, Training Curves, ROC &amp; Hardware Holdout</h2>
+      </div>
+    </div>
+    <div class="gallery" id="reportsGallery"></div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 5: VOICE & SYSTEM EVENT HISTORY                                    -->
+  <!-- ====================================================================== -->
+  <section id="tab-logs" class="tab-panel">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Persistent Local SQLite Archive</div>
+        <h2 class="stitle">MediMate Voice Transcripts &amp; System Event Log</h2>
+      </div>
+      <button class="btn btn-ok" onclick="downloadExcel()">Export All to Excel (.xlsx)</button>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h3>Voice Companion Transcripts</h3></div>
+        <div class="table-wrap" style="max-height:420px;">
+          <table>
+            <thead><tr><th>Time</th><th>Role</th><th>Transcript</th></tr></thead>
+            <tbody id="voiceLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>System Events &amp; Alerts</h3></div>
+        <div class="table-wrap" style="max-height:420px;">
+          <table>
+            <thead><tr><th>Time</th><th>Type</th><th>Details</th></tr></thead>
+            <tbody id="eventLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div id="lightbox" onclick="this.classList.remove('show')">
+  <img id="lightboxImg" src="" alt="Preview" />
+  <div id="lightboxCap" style="margin-top:10px;color:#e2e8f0;font-weight:700;"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+  const host = window.location.hostname || "127.0.0.1";
+  const httpPort = window.location.port || "8080";
+  const wsPort = "8765";
+  var apiBase = () => window.location.origin;
+
+  let ws = null, retryTimer = null, reportsData = {}, dashData = {};
+  const N_PTS = 70;
+  const hist = {
+    gyro: Array(N_PTS).fill(null), hp: Array(N_PTS).fill(null),
+    acc: Array(N_PTS).fill(null), freq: Array(N_PTS).fill(null),
+    steady: Array(N_PTS).fill(null), tremor: Array(N_PTS).fill(null),
+    ppg: Array(N_PTS).fill(null), bpm: Array(N_PTS).fill(null), spo2: Array(N_PTS).fill(null),
+  };
+  let lastFlags = { imu: false, bpm: false, maxOnline: false };
+
+  const pushV = (a, v) => { a.push((v === null || v === undefined || Number.isNaN(Number(v))) ? null : Number(v)); if (a.length > N_PTS) a.shift(); };
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const showToast = msg => {
+    if (!msg) return;
+    const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove("show"), 3800);
+  };
+  const setPill = (id, cls, txt) => {
+    const el = document.getElementById(id); if (!el) return;
+    el.className = "pill " + (cls || ""); el.innerHTML = `<span class="dot"></span>${esc(txt)}`;
+  };
+  const lvlCls = l => (l === "CRITICAL" || l === "HIGH") ? "danger" : (l === "CAUTION" || l === "ADVISORY" ? "warn" : (l === "POSITIVE" ? "info" : "ok"));
+  const postJSON = (p, b) => fetch(apiBase() + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(r => r.json());
+  const sendCmd = (action, extra = {}) => (ws && ws.readyState === WebSocket.OPEN) ? ws.send(JSON.stringify({ action, ...extra })) : postJSON("/api/command", { action, ...extra }).then(r => { if (window._cloudPollOnce) setTimeout(window._cloudPollOnce, 120); return r; });
+  const downloadExcel = () => { window.location.href = apiBase() + "/api/export/excel"; showToast("Downloading MediMate Excel workbook..."); };
+  const zoomImg = (u, t) => { document.getElementById("lightboxImg").src = u; document.getElementById("lightboxCap").textContent = t; document.getElementById("lightbox").classList.add("show"); };
+
+  function openTab(name) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + name).classList.add("active");
+    document.querySelector(`.tab-btn[data-tab="${name}"]`).classList.add("active");
+    if (name === "live") renderGraphs();
+    if (name === "results") renderReports();
+  }
+
+  function prepCanvas(cv) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = cv.getBoundingClientRect();
+    const w = Math.max(260, Math.floor(r.width || 480));
+    const h = Math.max(180, Math.floor(r.height || 220));
+    if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+    const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawChart(id, series, yMax, emptyMsg = "") {
+    const cv = document.getElementById(id); if (!cv) return;
+    const { ctx, w, h } = prepCanvas(cv);
+    const padL = 42, padR = 12, padT = 14, padB = 18, gw = w - padL - padR, gh = h - padT - padB;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(148,163,184,0.13)"; ctx.fillStyle = "#64748b"; ctx.font = "10.5px Consolas, monospace";
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (gh * i) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillText(Math.round(yMax * (1 - i / 4)), 5, y + 3);
+    }
+    let anyPt = false;
+    series.forEach(s => {
+      const d = s.data; if (!d || d.length < 2) return;
+      const mn = s.min ?? 0, mx = Math.max(s.max ?? yMax, mn + 1);
+      let drawing = false;
+      ctx.beginPath();
+      d.forEach((v, i) => {
+        if (v === null || v === undefined) { drawing = false; return; }
+        anyPt = true;
+        const x = padL + (i / (d.length - 1)) * gw;
+        const y = padT + gh - Math.min(1, Math.max(0, (v - mn) / (mx - mn))) * gh;
+        if (!drawing) { ctx.moveTo(x, y); drawing = true; } else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = s.color; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.stroke();
+    });
+    if ((!anyPt && emptyMsg) || emptyMsg.startsWith("!")) {
+      const txt = emptyMsg.replace(/^!/, "");
+      ctx.fillStyle = "rgba(148,163,184,0.85)"; ctx.font = "bold 12px Inter, sans-serif";
+      ctx.textAlign = "center"; ctx.fillText(txt, padL + gw / 2, padT + gh / 2 + 4); ctx.textAlign = "left";
+    }
+  }
+
+  function renderGraphs() {
+    const gm = Math.max(12, ...hist.gyro.filter(v => v !== null), ...hist.hp.filter(v => v !== null));
+    drawChart("gGyro", [{ data: hist.gyro, min: 0, max: gm, color: "#38bdf8" }, { data: hist.hp, min: 0, max: gm, color: "#f59e0b" }], gm, lastFlags.imu ? "" : "!MPU6500/6050 Offline");
+    const am = Math.max(15, ...hist.acc.filter(v => v !== null), ...hist.freq.filter(v => v !== null));
+    drawChart("gAccel", [{ data: hist.acc, min: 0, max: am, color: "#10b981" }, { data: hist.freq, min: 0, max: am, color: "#a78bfa" }], am, lastFlags.imu ? "" : "!No IMU Telemetry");
+    drawChart("gSteady", [{ data: hist.steady, min: 0, max: 100, color: "#10b981" }, { data: hist.tremor, min: 0, max: 100, color: "#ef4444" }], 100);
+    drawChart("gPpg",
+      [{ data: hist.ppg, min: -35, max: 35, color: "#fb7185" }, { data: hist.bpm, min: 45, max: 175, color: "#10b981" }, { data: hist.spo2, min: 85, max: 100, color: "#38bdf8" }],
+      175, lastFlags.bpm ? "" : (lastFlags.maxOnline ? "!MAX Online — Place Finger on Sensor" : "!MAX30100/102 Offline"));
+  }
+
+  // Hospital Bedside Cardiac Pulse Monitor (60 fps canvas sweep)
+  let ecgMode = "both";
+  const ecgState = { active: false, sim: false, bpm: 0, lastPpg: 0, phase: 0, x: 0, lastTs: 0, prevX: 0, prevY: null, prevPy: null };
+  function setEcgMode(m) {
+    ecgMode = m;
+    ["both", "ecg", "ppg"].forEach(k => { const b = document.getElementById("ecgBtn-" + k); if (b) b.classList.toggle("active", k === m); });
+  }
+  function ecgWaveAt(p) {
+    const g = (x, mu, sig, amp) => amp * Math.exp(-((x - mu) * (x - mu)) / (2 * sig * sig));
+    return g(p, 0.16, 0.024, 0.16) + g(p, 0.265, 0.0085, -0.18) + g(p, 0.295, 0.0080, 1.05) + g(p, 0.325, 0.0085, -0.28) + g(p, 0.56, 0.044, 0.26);
+  }
+  function ppgSynthAt(p) {
+    const g = (x, mu, sig, amp) => amp * Math.exp(-((x - mu) * (x - mu)) / (2 * sig * sig));
+    return g(p, 0.34, 0.065, 0.92) + g(p, 0.56, 0.085, 0.32) - 0.12;
+  }
+  function drawEcgGrid(ctx, w, h) {
+    ctx.fillStyle = "#020a0d"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(16, 185, 129, 0.075)"; ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 14) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 14) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke(); }
+    ctx.strokeStyle = "rgba(16, 185, 129, 0.16)";
+    for (let x = 0; x < w; x += 70) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 70) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke(); }
+  }
+  let ecgInited = false;
+  function stepEcgMonitor(ts) {
+    const cv = document.getElementById("ecgCanvas");
+    if (cv && document.getElementById("tab-live").classList.contains("active")) {
+      const r = cv.getBoundingClientRect();
+      const w = Math.max(300, Math.floor(r.width || 700)), h = Math.max(150, Math.floor(r.height || 198));
+      if (cv.width !== w || cv.height !== h || !ecgInited) {
+        cv.width = w; cv.height = h; drawEcgGrid(cv.getContext("2d"), w, h);
+        ecgState.x = 0; ecgState.prevX = 0; ecgState.prevY = null; ecgState.prevPy = null; ecgInited = true;
+      }
+      const ctx = cv.getContext("2d");
+      if (!ecgState.lastTs) ecgState.lastTs = ts;
+      const dt = Math.min(0.08, Math.max(0.001, (ts - ecgState.lastTs) / 1000));
+      ecgState.lastTs = ts;
+      const dx = Math.max(110, w / 4.2) * dt, x0 = ecgState.x, x1 = x0 + dx, gapW = 24;
+      const clearSlice = (sx, sw) => { ctx.save(); ctx.beginPath(); ctx.rect(sx, 0, sw, h); ctx.clip(); drawEcgGrid(ctx, w, h); ctx.restore(); };
+      if (x1 + gapW <= w) clearSlice(x0, dx + gapW); else { clearSlice(x0, w - x0); clearSlice(0, (x1 + gapW) - w); }
+      const bpm = ecgState.active && ecgState.bpm > 30 ? ecgState.bpm : 0;
+      const ecgBaseY = ecgMode === "both" ? h * 0.44 : h * 0.58, ecgAmp = ecgMode === "both" ? h * 0.28 : h * 0.36;
+      const ppgBaseY = ecgMode === "both" ? h * 0.80 : h * 0.62, ppgAmp = ecgMode === "both" ? h * 0.14 : h * 0.26;
+      const steps = Math.max(1, Math.ceil(dx / 2));
+      for (let i = 1; i <= steps; i++) {
+        const px = (x0 + (dx * i) / steps) % w;
+        if (px < ecgState.prevX) { ecgState.prevY = null; ecgState.prevPy = null; }
+        if (bpm > 0) ecgState.phase = (ecgState.phase + (dt / steps) * (bpm / 60)) % 1; else ecgState.phase = 0;
+        const eVal = bpm > 0 ? ecgWaveAt(ecgState.phase) : 0;
+        const pVal = bpm > 0 ? (ecgState.sim ? ppgSynthAt(ecgState.phase) : Math.max(-1, Math.min(1, ecgState.lastPpg / 22)) * 0.65 + ppgSynthAt(ecgState.phase) * 0.35) : 0;
+        const ey = ecgBaseY - eVal * ecgAmp, py = ppgBaseY - pVal * ppgAmp;
+        if (ecgMode !== "ppg" && ecgState.prevY !== null) {
+          ctx.beginPath(); ctx.moveTo(ecgState.prevX, ecgState.prevY); ctx.lineTo(px, ey);
+          ctx.strokeStyle = bpm > 0 ? "#10b981" : "rgba(100,116,139,0.55)"; ctx.lineWidth = bpm > 0 ? 2.4 : 1.5;
+          ctx.shadowColor = bpm > 0 ? "#10b981" : "transparent"; ctx.shadowBlur = bpm > 0 ? 7 : 0; ctx.stroke(); ctx.shadowBlur = 0;
+        }
+        if (ecgMode !== "ecg" && ecgState.prevPy !== null) {
+          ctx.beginPath(); ctx.moveTo(ecgState.prevX, ecgState.prevPy); ctx.lineTo(px, py);
+          ctx.strokeStyle = bpm > 0 ? "#38bdf8" : "rgba(56,189,248,0.22)"; ctx.lineWidth = 1.9; ctx.stroke();
+        }
+        ecgState.prevX = px; ecgState.prevY = ey; ecgState.prevPy = py;
+      }
+      if (ecgMode !== "ppg" && ecgState.prevY !== null) {
+        ctx.beginPath(); ctx.arc(ecgState.prevX, ecgState.prevY, bpm > 0 ? 3.5 : 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = bpm > 0 ? "#a7f3d0" : "#64748b"; ctx.fill();
+      }
+      ecgState.x = x1 % w;
+      if (x1 >= w) { ecgState.prevX = 0; ecgState.prevY = null; ecgState.prevPy = null; }
+    }
+    requestAnimationFrame(stepEcgMonitor);
+  }
+  requestAnimationFrame(stepEcgMonitor);
+
+  function buildSimButtons(states) {
+    const grid = document.getElementById("simGrid");
+    const items = (states || []).filter(s => s.state_id > 0);
+    grid.innerHTML = items.map(s => `
+      <button class="sim-btn" id="simBtn-${s.state_id}" onclick="sendCmd('simulate', {state: ${s.state_id}, duration: 60})">
+        <span class="st">${s.state_id}. ${esc(s.display_name)}</span>
+        <span class="sd">${esc(s.state_name)} &middot; ${esc(s.level)}</span>
+      </button>
+    `).join("") + `
+      <button class="sim-btn" style="border-color:rgba(16,185,129,0.45);" onclick="sendCmd('stop_simulation')">
+        <span class="st" style="color:#6ee7b7;">0. Calm / Live Glove</span>
+        <span class="sd">Return to real MPU &amp; MAX30100/102</span>
+      </button>
+    `;
+  }
+
+  function updateTelemetry(d) {
+    if (!d || !d.state_name) return;
+    const cls = lvlCls(d.level);
+    const imuReal = !!d.imu_is_real, bpmReal = !!d.bpm_is_real, spo2Real = !!d.spo2_is_real;
+    lastFlags = { imu: imuReal, bpm: bpmReal, maxOnline: !!d.max_online };
+
+    setPill("levelPill", cls, d.level || "CALM");
+    setPill("guidePill", cls, d.level || "CALM");
+    setPill("statePill", cls, `${d.state_name} (${Math.round((d.confidence || 0) * 100)}%)`);
+    setPill("confPill", "info", `Conf: ${((d.confidence || 0) * 100).toFixed(1)}%`);
+    const lat = Number(d.inference_ms || 0).toFixed(3);
+    setPill("latPill", "ok", `Response: ${lat} ms`);
+    setPill("respTimeChip", "ok", `Response: ${lat} ms`);
+    document.getElementById("bigStateName").textContent = d.display_name || d.state_name;
+    document.getElementById("srcIndicator").textContent = d.manual_active
+      ? `Manual Lab Injection (${d.remaining_s}s left)`
+      : (d.simulation_active ? `Simulation Active (${d.remaining_s}s left)` : "Live Background Engine (Single MPU + MAX30100/102 + Fast-Forest)");
+
+    // Hardware Diagnostics Cards
+    const setCard = (cid, c) => { const el = document.getElementById(cid); if (el) el.className = "hw-card " + c; };
+    setCard("hwCardMpu", d.mpu_online ? "online" : "offline");
+    setPill("hwPillMpu", d.mpu_online ? "ok" : "danger", d.mpu_online ? (d.calibrating ? `CAL ${d.cal_remaining}s` : "ONLINE") : "OFFLINE");
+    document.getElementById("hwMetaMpu").textContent = `Addr: ${d.mpu_addr || "0x68"} | WHO: ${d.mpu_who || "--"} | Cal: ${d.mpu_cal || "pending"}`;
+    document.getElementById("hwMpuGyro").textContent = d.mpu_online ? Number(d.gyro_rms_dps || 0).toFixed(2) : "--";
+    document.getElementById("hwMpuHp").textContent = d.mpu_online ? Number(d.gyro_hp_rms_dps || 0).toFixed(2) : "--";
+    document.getElementById("hwMpuAcc").textContent = d.mpu_online ? Number(d.dyn_accel_rms_g || 0).toFixed(4) : "--";
+    document.getElementById("hwMpuFreq").textContent = d.mpu_online ? Number(d.dominant_freq_hz || 0).toFixed(2) : "--";
+
+    setCard("hwCardMax", d.max_online ? (d.finger_present ? "online" : "warn") : "offline");
+    setPill("hwPillMax", d.max_online ? (d.finger_present ? "ok" : "warn") : "danger", d.max_online ? (d.finger_present ? "FINGER OK" : "NO FINGER") : "OFFLINE");
+    document.getElementById("hwMetaMax").textContent = `Addr: ${d.max_addr || "0x57"} | ${d.max_chip || "MAX"} (${d.max_part_id || "--"})`;
+    document.getElementById("hwMaxBpm").textContent = bpmReal ? `${Number(d.bpm_display).toFixed(0)} BPM` : "--";
+    document.getElementById("hwMaxSpo2").textContent = spo2Real ? `${Number(d.spo2_display).toFixed(1)}%` : "--";
+    document.getElementById("hwMaxIr").textContent = d.max_online ? String(d.live_ir || 0) : "0";
+    document.getElementById("hwMaxRed").textContent = d.max_online ? String(d.live_red || 0) : "0";
+
+    const audOk = !!(d.mic_online && d.speaker_online);
+    const perOk = !!(d.camera_online && audOk);
+    setCard("hwCardPer", perOk ? "online" : (d.camera_online || audOk || d.lcd_online ? "warn" : "offline"));
+    setPill("hwPillPer", perOk ? "ok" : "warn", perOk ? "ALL READY" : (d.camera_online ? "CAM OK" : "CHECK"));
+    document.getElementById("hwMetaCam").textContent = `Cam: ${d.camera_online ? "ONLINE (imx219)" : "OFFLINE"} | LCD: ${d.lcd_online ? "ONLINE" : "OFFLINE"}`;
+    document.getElementById("hwMetaMic").textContent = `Mic: ${d.mic_online ? "OK · " : "OFF · "}${d.mic_name || "Not connected"}`;
+    document.getElementById("hwMetaSpk").textContent = `Headphones: ${d.speaker_online ? "OK · " : "OFF · "}${d.speaker_name || "Not connected"}`;
+
+    const nI2c = (d.mpu_online ? 1 : 0) + (d.max_online ? 1 : 0) + (d.lcd_online ? 1 : 0);
+    setPill("hwSummaryPill", nI2c >= 2 ? "ok" : "warn", `I2C: ${nI2c}/3 · Cam: ${d.camera_online ? "OK" : "OFF"} · Audio: ${audOk ? "OK" : "WAIT"}`);
+
+    // Hospital Bedside Cardiac Monitor
+    ecgState.active = bpmReal;
+    ecgState.sim = !!(d.simulation_active || d.manual_active);
+    ecgState.bpm = bpmReal ? Number(d.bpm_display || 0) : 0;
+    ecgState.lastPpg = Number(d.ppg_wave || 0);
+    const bpmEl = document.getElementById("ecgBpmVal"), heartEl = document.getElementById("ecgHeart"), ovEl = document.getElementById("ecgOverlay");
+    if (bpmReal) {
+      bpmEl.textContent = Number(d.bpm_display).toFixed(0);
+      bpmEl.className = "ecg-bpm-num";
+      heartEl.className = "ecg-heart beating";
+      heartEl.style.animationDuration = `${Math.max(0.32, 60 / Math.max(40, ecgState.bpm)).toFixed(2)}s`;
+      ovEl.classList.add("hide");
+      setPill("ecgStatusPill", ecgState.sim ? "info" : "ok", ecgState.sim ? "SIMULATED PULSE" : "LIVE PULSE");
+    } else {
+      bpmEl.textContent = "--";
+      bpmEl.className = "ecg-bpm-num off";
+      heartEl.className = "ecg-heart off";
+      heartEl.style.animationDuration = "";
+      ovEl.classList.remove("hide");
+      ovEl.textContent = d.max_online ? "NO FINGER DETECTED — PLACE FINGER ON MAX30100/102" : "MAX30100/102 OFFLINE — CHECK I2C WIRING (0x57)";
+      setPill("ecgStatusPill", d.max_online ? "warn" : "danger", d.max_online ? "NO FINGER" : "SENSOR OFFLINE");
+    }
+    document.getElementById("ecgChipTag").textContent = d.max_online ? (d.max_chip || "MAX") : (ecgState.sim ? "SIM" : "OFF");
+    document.getElementById("ecgSpo2Val").textContent = spo2Real ? `${Number(d.spo2_display).toFixed(1)}%` : "--%";
+    document.getElementById("ecgIrVal").textContent = d.max_online ? String(d.live_ir || 0) : "0";
+
+    // Honest KPI Cards
+    document.getElementById("kpiGyro").textContent = imuReal ? `${Number(d.gyro_rms_dps || 0).toFixed(1)} dps` : "-- dps";
+    document.getElementById("kpiGyroSub").textContent = imuReal
+      ? `HP: ${d.gyro_hp_rms_dps} dps | Accel: ${d.dyn_accel_rms_g} g | Temp: ${d.board_temp_c ?? "--"}°C`
+      : "MPU6500/6050 offline on 0x68";
+    document.getElementById("kpiBpm").textContent = bpmReal ? `${Number(d.bpm_display).toFixed(0)} BPM` : "-- BPM";
+    document.getElementById("kpiPpgSub").textContent = bpmReal
+      ? `SpO2: ${spo2Real ? d.spo2_display + "%" : "--"} ${ecgState.sim ? "(Simulated)" : "(Experimental est.)"}`
+      : (d.max_online ? "No finger on MAX30100/102" : "MAX30100/102 Offline");
+    document.getElementById("kpiSteady").textContent = `${Number(d.hand_steadiness || 0).toFixed(0)} %`;
+    document.getElementById("kpiTremorSub").textContent = `Tremor Risk: ${d.tremor_risk_pct}% | Band Ratio: ${d.tremor_band_ratio}`;
+
+    document.querySelectorAll(".sim-btn").forEach(b => b.classList.remove("active"));
+    if (d.state_id > 0) { const b = document.getElementById("simBtn-" + d.state_id); if (b) b.classList.add("active"); }
+
+    const ab = document.getElementById("alertBanner");
+    if (d.is_alert) {
+      ab.classList.add("show");
+      ab.classList.toggle("warn-mode", d.level === "ADVISORY" || d.level === "CAUTION");
+      document.getElementById("alertTitle").textContent = `${d.display_name} (${d.level})`;
+      document.getElementById("alertDesc").textContent = d.advice || "";
+    } else ab.classList.remove("show");
+
+    document.getElementById("guideHeadline").textContent = `${d.display_name}: ${d.advice || ""}`;
+    document.getElementById("guideSteps").innerHTML = (d.safety_steps || []).map(s => `<li>${esc(s)}</li>`).join("");
+    document.getElementById("guideTip").textContent = d.tip || "";
+
+    const pr = d.class_probabilities || {};
+    document.getElementById("probBars").innerHTML = Object.entries(pr).map(([k, p]) => `
+      <div class="prob-row">
+        <span style="color:${k === d.state_name ? '#fff' : 'var(--muted)'};font-weight:${k === d.state_name ? 800 : 600};">${esc(k)}</span>
+        <div class="bar-bg"><div class="bar-fg" style="width:${Math.min(100, Math.max(0, p))}%;"></div></div>
+        <strong style="text-align:right;color:${p > 40 ? 'var(--emerald)' : 'var(--muted)'};">${Number(p).toFixed(1)}%</strong>
+      </div>
+    `).join("");
+
+    pushV(hist.gyro, imuReal ? d.gyro_rms_dps : null);
+    pushV(hist.hp, imuReal ? d.gyro_hp_rms_dps : null);
+    pushV(hist.acc, imuReal ? Number(d.dyn_accel_rms_g || 0) * 100 : null);
+    pushV(hist.freq, imuReal ? d.dominant_freq_hz : null);
+    pushV(hist.steady, d.hand_steadiness);
+    pushV(hist.tremor, d.tremor_risk_pct);
+    pushV(hist.ppg, bpmReal ? d.ppg_wave : null);
+    pushV(hist.bpm, bpmReal ? d.bpm_display : null);
+    pushV(hist.spo2, spo2Real ? d.spo2_display : null);
+    if (document.getElementById("tab-live").classList.contains("active")) renderGraphs();
+  }
+
+  function updateVoiceUI(v) {
+    if (!v) return;
+    const mp = {
+      LIVE: ["ok", "Voice: LIVE (Say Stop)"], STANDBY: ["info", "Standby: Say MediMate"], CONNECTING: ["warn", "Voice: Connecting..."],
+      WAITING_API_KEY: ["warn", "Voice: Set API Key"], WAITING_USB_AUDIO: ["warn", "Voice: Waiting Headphones"], OFF: ["", "Voice: OFF"],
+    };
+    const [cls, txt] = mp[v.status] || ["warn", "Voice: " + v.status];
+    setPill("voicePill", cls, txt);
+    const mb = document.getElementById("muteBtn");
+    mb.textContent = v.mic_muted ? "Mic Muted" : "Mic Active";
+    mb.className = "btn " + (v.mic_muted ? "btn-danger" : "btn-ok");
+  }
+
+  function appendMsg(role, text, ts) {
+    const f = document.getElementById("chatFeed");
+    const d = document.createElement("div");
+    d.className = "msg " + (role === "user" ? "user" : "assistant");
+    d.innerHTML = `<div class="mm"><span>${role === "user" ? "You" : "MediMate"}</span><span>${esc(ts || "")}</span></div><div>${esc(text)}</div>`;
+    f.appendChild(d); f.scrollTop = f.scrollHeight;
+  }
+
+  function sendChat() {
+    const i = document.getElementById("chatInput"), t = i.value.trim(); if (!t) return;
+    i.value = ""; sendCmd("ask_voice", { text: t });
+  }
+
+  // Medications & Vision AI
+  let lastScanMeta = null;
+  function showScanPreview(sc) {
+    if (!sc) return;
+    const img = document.getElementById("latestVisionImg"), emp = document.getElementById("latestVisionEmpty");
+    if (sc.image_url) { img.src = sc.image_url; img.style.display = "block"; emp.style.display = "none"; }
+    document.getElementById("latestVisionMeta").textContent = `MediMate Vision (${sc.source}) · ${sc.created_at}`;
+    document.getElementById("latestVisionText").textContent = sc.report || "";
+    const mt = sc.meta || {}; lastScanMeta = mt;
+    const vp = document.getElementById("visionVerifyPill"), addBtn = document.getElementById("btnAddScanned");
+    const st = String(mt.verification_status || "").toUpperCase();
+    const mapV = { MATCH_DUE: ["ok", "MATCH: RIGHT MEDICINE"], MATCH_NOT_DUE: ["info", "IN SCHEDULE (OTHER TIME)"], MISMATCH: ["danger", "WARNING: MISMATCH!"], NOT_IN_SCHEDULE: ["warn", "NOT IN SCHEDULE"], NO_MEDICINE: ["", "NO MEDICINE"] };
+    if (st && mapV[st]) { vp.style.display = "inline-flex"; setPill("visionVerifyPill", mapV[st][0], mapV[st][1]); } else vp.style.display = "none";
+    addBtn.style.display = (mt.drug_name && st !== "NO_MEDICINE") ? "inline-flex" : "none";
+  }
+  function fillFromScannedMed() {
+    if (!lastScanMeta) return; const m = lastScanMeta;
+    document.getElementById("medName").value = [m.drug_name, (m.strength && m.strength !== "غير واضح") ? m.strength : ""].filter(Boolean).join(" ").trim();
+    document.getElementById("medDosage").value = m.suggested_dosage || "1 tablet";
+    document.getElementById("medTimes").value = m.suggested_times || "08:00";
+    document.getElementById("medPrice").value = m.approx_price_egp || "";
+    document.getElementById("medBenefits").value = m.benefits || "";
+    document.getElementById("medSideEffects").value = m.side_effects || "";
+    document.getElementById("medAlternatives").value = m.alternatives || "";
+    document.getElementById("medDoctor").focus();
+    showToast("Filled from Vision Scan — enter Doctor name & times, then click Save!");
+  }
+  async function lookupMedAI() {
+    const name = document.getElementById("medName").value.trim();
+    if (!name) { showToast("Enter a medicine name first!"); return; }
+    const b = document.getElementById("btnLookupMed"); b.disabled = true; b.textContent = "Loading...";
+    try {
+      const r = await postJSON("/api/medications", { op: "lookup", name });
+      if (r.ok && r.profile) {
+        const p = r.profile;
+        if (p.drug_name) document.getElementById("medName").value = p.drug_name;
+        if (!document.getElementById("medTimes").value.trim() && p.typical_times) document.getElementById("medTimes").value = p.typical_times;
+        document.getElementById("medPrice").value = p.approx_price_egp || "";
+        document.getElementById("medBenefits").value = p.benefits || "";
+        document.getElementById("medSideEffects").value = p.side_effects || "";
+        document.getElementById("medAlternatives").value = p.alternatives || "";
+        if (!document.getElementById("medNotes").value.trim() && p.notes) document.getElementById("medNotes").value = p.notes;
+        showToast("Loaded drug benefits, side effects, price & alternatives!");
+      } else showToast(r.error || "Lookup failed");
+    } finally { b.disabled = false; b.textContent = "AI Auto-Fill Drug Info"; }
+  }
+
+  async function triggerPiScan() {
+    setPill("visionStatusPill", "warn", "Capturing from Glove Camera...");
+    const b = document.getElementById("btnPiScan"); b.disabled = true;
+    try {
+      const r = await postJSON("/api/vision/pi-capture", {});
+      if (r.ok && r.scan) {
+        showScanPreview(r.scan);
+        setPill("visionStatusPill", "ok", "Scan Complete");
+        showToast("Medication identified & sent to Telegram!");
+      } else {
+        setPill("visionStatusPill", "danger", "Scan Failed");
+        showToast(r.error || "Pi Camera scan failed");
+      }
+    } catch (e) {
+      setPill("visionStatusPill", "danger", "Error");
+      showToast("Error during Pi Camera scan");
+    } finally { b.disabled = false; }
+  }
+
+  function uploadVisionFile(file, source) {
+    if (!file) return;
+    setPill("visionStatusPill", "warn", "Analyzing with Gemini Vision...");
+    const rd = new FileReader();
+    rd.onload = async () => {
+      try {
+        const r = await postJSON("/api/vision/upload", { filename: file.name, source, data_base64: rd.result });
+        if (r.ok && r.scan) {
+          showScanPreview(r.scan);
+          setPill("visionStatusPill", "ok", "Analysis Complete");
+          showToast("Medicine identified via Gemini Vision!");
+        } else {
+          setPill("visionStatusPill", "danger", "Failed");
+          showToast(r.error || "Vision upload failed");
+        }
+      } catch (e) {
+        setPill("visionStatusPill", "danger", "Error");
+        showToast("Upload failed");
+      }
+    };
+    rd.readAsDataURL(file);
+  }
+
+  async function addMedication() {
+    const name = document.getElementById("medName").value.trim();
+    const dosage = document.getElementById("medDosage").value.trim() || "1 dose";
+    const times = document.getElementById("medTimes").value.trim();
+    const doctor_name = document.getElementById("medDoctor").value.trim();
+    const notes = document.getElementById("medNotes").value.trim();
+    const approx_price = document.getElementById("medPrice").value.trim();
+    const benefits = document.getElementById("medBenefits").value.trim();
+    const side_effects = document.getElementById("medSideEffects").value.trim();
+    const alternatives = document.getElementById("medAlternatives").value.trim();
+    if (!name || !times) { showToast("Enter medicine name and 24h times (e.g., 08:00, 20:00)"); return; }
+    const r = await postJSON("/api/medications", { op: "add", name, dosage, times, doctor_name, notes, approx_price, benefits, side_effects, alternatives });
+    if (r.ok) {
+      ["medName", "medDosage", "medTimes", "medDoctor", "medNotes", "medPrice", "medBenefits", "medSideEffects", "medAlternatives"].forEach(id => document.getElementById(id).value = "");
+      showToast(`Added ${name} to schedule!`);
+    } else showToast(r.error || "Failed to add medication");
+  }
+  async function takeMed(id) {
+    const r = await postJSON("/api/medications", { op: "taken", id });
+    showToast(r.ok ? `Confirmed dose: ${r.dose.med_name}` : (r.error || "No pending dose"));
+  }
+  async function quickTakeMed() { await takeMed(""); }
+  async function delMed(id) {
+    await postJSON("/api/medications", { op: "delete", id });
+    showToast("Medication removed");
+  }
+
+  function applyDashData(d) {
+    if (!d) return; dashData = d;
+    const meds = d.medications || [], adh = d.adherence || {}, logs = d.today_logs || [], scans = d.vision_scans || [];
+    document.getElementById("medCountBadge").textContent = meds.length;
+    setPill("adhPill", adh.adherence_pct >= 80 ? "ok" : "warn", `${adh.adherence_pct || 0}% Today`);
+    document.getElementById("kpiAdh").textContent = `${adh.taken_doses || 0} / ${adh.scheduled_doses || 0}`;
+    document.getElementById("kpiAdhSub").textContent = `${adh.adherence_pct || 0}% done | Missed: ${adh.missed_doses || 0} | Scans: ${scans.length}`;
+    if (adh.next_dose) {
+      document.getElementById("nextDoseText").textContent = `${adh.next_dose.name} at ${adh.next_dose.time}${adh.next_dose.tomorrow ? " (Tomorrow)" : ""}`;
+      document.getElementById("nextDoseSub").textContent = `Dosage: ${adh.next_dose.dosage || "Scheduled dose"}`;
+    } else {
+      document.getElementById("nextDoseText").textContent = "No medications scheduled yet";
+      document.getElementById("nextDoseSub").textContent = "Add medicines in Medications & Vision AI or via Telegram /addmed";
+    }
+
+    document.getElementById("medsBody").innerHTML = meds.map(m => `
+      <tr>
+        <td>
+          <strong style="color:var(--cyan);">${esc(m.name)}</strong>
+          ${m.doctor_name ? `<div style="font-size:0.73rem;color:#6ee7b7;">Dr. ${esc(m.doctor_name)}</div>` : ""}
+          ${m.approx_price ? `<div style="font-size:0.71rem;color:#fcd34d;">Price: ${esc(m.approx_price)}</div>` : ""}
+          <div style="font-size:0.71rem;color:var(--muted);">${esc(m.notes || m.benefits || "")}</div>
+        </td>
+        <td>${esc(m.dosage)}<div style="font-size:0.71rem;color:var(--muted);">${m.frequency_per_day || (m.times || []).length}x/day</div></td>
+        <td>${esc((m.times || []).join(", "))}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-ok" style="padding:4px 8px;font-size:0.72rem;" onclick="takeMed(${m.id})">Take</button>
+          <button class="btn btn-ghost" style="padding:4px 8px;font-size:0.72rem;" onclick="delMed(${m.id})">Del</button>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted);">No active medications.</td></tr>`;
+
+    document.getElementById("doseLogBody").innerHTML = logs.map(l => `
+      <tr>
+        <td><strong>${esc(l.med_name)}</strong></td><td>${esc(l.scheduled_time)}</td>
+        <td>${l.status === "taken" ? '<span class="pill ok">TAKEN</span>' : (l.status === "missed" ? '<span class="pill danger">MISSED</span>' : '<span class="pill warn">REMINDED</span>')}</td>
+        <td>${esc((l.logged_at || "").slice(11, 16))}</td><td>${esc(l.method)}</td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No doses logged today.</td></tr>`;
+
+    if (scans.length > 0 && document.getElementById("latestVisionImg").style.display === "none") showScanPreview(scans[0]);
+    document.getElementById("scansBody").innerHTML = scans.map(s => `
+      <tr>
+        <td>${esc((s.created_at || "").replace("T", " "))}</td>
+        <td><span class="pill info">${esc(s.source)}</span></td>
+        <td>${s.image_url ? `<img src="${esc(s.image_url)}" style="width:52px;height:40px;object-fit:cover;border-radius:6px;cursor:zoom-in;" onclick="zoomImg('${esc(s.image_url)}','${esc(s.filename)}')" />` : "--"}</td>
+        <td style="max-width:260px;font-size:0.76rem;direction:rtl;text-align:right;">${esc((s.report || "").slice(0, 120))}...</td>
+      </tr>
+    `).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted);">No medication scans yet.</td></tr>`;
+
+    document.getElementById("voiceLogBody").innerHTML = (d.voice_logs || []).slice().reverse().map(x => `
+      <tr><td>${esc((x.created_at || "").replace("T", " "))}</td><td><span class="pill ${x.role === "user" ? "info" : "ok"}">${esc(x.role)}</span></td><td>${esc(x.content)}</td></tr>
+    `).join("") || `<tr><td colspan="3" style="text-align:center;color:var(--muted);">No voice transcripts yet.</td></tr>`;
+
+    document.getElementById("eventLogBody").innerHTML = (d.events || []).map(e => `
+      <tr><td>${esc((e.created_at || "").replace("T", " "))}</td><td><span class="pill info">${esc(e.event_type)}</span></td><td>${esc(e.message)}</td></tr>
+    `).join("") || `<tr><td colspan="3" style="text-align:center;color:var(--muted);">No system events yet.</td></tr>`;
+  }
+
+  // Manual Lab
+  const syncM = (k, v) => { document.getElementById("l" + k).textContent = v; };
+  function preset(g, hp, a, f, tr, b, sp) {
+    [["Gyro", g], ["Hp", hp], ["Acc", a], ["Freq", f], ["Trat", tr], ["Bpm", b], ["Spo2", sp]].forEach(([k, v]) => {
+      document.getElementById("m" + k).value = v; syncM(k, v);
+    });
+  }
+  const getManual = () => ({
+    gyro_rms_dps: Number(document.getElementById("mGyro").value),
+    gyro_hp_rms_dps: Number(document.getElementById("mHp").value),
+    dyn_accel_rms_g: Number(document.getElementById("mAcc").value),
+    dominant_freq_hz: Number(document.getElementById("mFreq").value),
+    tremor_band_ratio: Number(document.getElementById("mTrat").value),
+    bpm: Number(document.getElementById("mBpm").value),
+    spo2_pct: Number(document.getElementById("mSpo2").value),
+  });
+  async function manualEval() { const r = await postJSON("/api/command", { action: "manual_eval", ...getManual() }); if (r.ok) renderManual(r, false); }
+  async function manualInject() { const r = await postJSON("/api/command", { action: "manual_inject", ...getManual(), duration: 60 }); if (r.ok) { renderManual(r.snapshot, true); showToast("Injected LIVE into MediMate!"); } }
+  function renderManual(r, isLive) {
+    setPill("manPill", lvlCls(r.level), `${r.level} · ${Number(r.inference_ms || 0).toFixed(3)} ms`);
+    const top4 = Object.entries(r.class_probabilities || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `<span class="pill info" style="margin:3px;">${esc(k)}: ${v}%</span>`).join("");
+    document.getElementById("manualOut").innerHTML = `
+      <div style="font-size:1.22rem;font-weight:800;color:#fff;margin-bottom:6px;">${esc(r.display_name)} <span style="font-size:0.84rem;color:var(--cyan);">(${(r.confidence * 100).toFixed(1)}% · ${Number(r.inference_ms || 0).toFixed(3)} ms)</span></div>
+      <div style="margin:10px 0;">${isLive ? '<span class="pill warn">LIVE INJECTED</span>' : '<span class="pill info">DRY-RUN</span>'}</div>
+      <div style="margin:10px 0;">${top4}</div>
+      <ul class="advice-list">${(r.safety_steps || []).map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+      <div class="tip-box"><strong>Tip:</strong> ${esc(r.tip || "")}</div>
+    `;
+  }
+
+  // AI Results & Confusion Matrices
+  function renderMatrixTable(id, mat, heat = false) {
+    const el = document.getElementById(id);
+    if (!mat || !mat.headers || !mat.headers.length) { el.innerHTML = `<div style="padding:16px;color:var(--muted);">Run medimate_train_model.py to generate matrices.</div>`; return; }
+    let mx = 1; if (heat) mat.rows.forEach(r => r.slice(1).forEach(v => { const n = Number(v); if (n > mx) mx = n; }));
+    el.innerHTML = `<table><thead><tr>${mat.headers.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${mat.rows.map((r, ri) => `<tr>${r.map((cell, ci) => {
+      if (!heat || ci === 0) return `<td>${ci === 0 ? `<strong>${esc(cell)}</strong>` : esc(cell)}</td>`;
+      const n = Number(cell) || 0, a = Math.min(0.85, (n / mx) * 0.8 + (n > 0 ? 0.08 : 0));
+      const bg = (ci - 1 === ri) ? `rgba(16,185,129,${a})` : `rgba(239,68,68,${Math.min(0.55, a)})`;
+      return `<td style="background:${n > 0 ? bg : 'transparent'};text-align:center;font-weight:${n > 0 ? 700 : 400};">${esc(cell)}</td>`;
+    }).join("")}</tr>`).join("")}</tbody></table>`;
+  }
+
+  function renderReports() {
+    const r = reportsData || {}, s = r.summary || {}, m8 = s.metrics_8class || {}, mb = s.metrics_binary || {};
+    const accTxt = m8.accuracy ? `${(m8.accuracy * 100).toFixed(2)}%` : "--%";
+    document.getElementById("resAcc").textContent = accTxt;
+    document.getElementById("topAccTag").textContent = accTxt;
+    setPill("topAccPill", "ok", `AI Acc: ${accTxt}`);
+    setPill("accChip", "ok", `8-Class Acc: ${accTxt}`);
+    document.getElementById("resTestRows").textContent = s.synthetic_test_rows ? `Test n=${s.synthetic_test_rows.toLocaleString()} | Train n=${(s.synthetic_train_rows || 0).toLocaleString()}` : "Held-out benchmark";
+    document.getElementById("resF1").textContent = m8.macro_f1 ? Number(m8.macro_f1).toFixed(4) : "--";
+    document.getElementById("resAuc").textContent = `ROC-AUC: ${m8.macro_roc_auc || "--"} | LogLoss: ${m8.log_loss || "--"}`;
+    const lat = s.fast_inference_ms ?? "--";
+    document.getElementById("resLatency").textContent = `${lat} ms`;
+    document.getElementById("resLatSub").textContent = `Compiled Fast-Forest (sklearn: ${s.sklearn_inference_ms ?? "--"} ms)`;
+    document.getElementById("resBinAcc").textContent = mb.accuracy ? `${(mb.accuracy * 100).toFixed(2)}%` : "--%";
+    document.getElementById("resBrier").textContent = `Macro F1: ${mb.macro_f1 || "--"} | Brier: ${mb.brier_score || "--"}`;
+    renderMatrixTable("cm8Container", r.cm_8class, true);
+    renderMatrixTable("crContainer", r.classification_report, false);
+    document.getElementById("reportFilesList").innerHTML = (r.files || []).map(f => `<a class="btn btn-ghost" href="${esc(f.download_url)}">&#11015; ${esc(f.name)} (${f.size_kb} KB)</a>`).join("");
+    document.getElementById("reportsGallery").innerHTML = (r.images || []).map(img => `
+      <div class="img-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="font-size:0.86rem;">${esc(img.title)}</strong>
+          <a class="btn btn-cyan" href="${esc(img.download_url)}" style="padding:5px 10px;font-size:0.74rem;">Download PNG</a>
+        </div>
+        <img src="${esc(img.url)}" alt="${esc(img.title)}" onclick="zoomImg('${esc(img.url)}', '${esc(img.title)}')" />
+      </div>
+    `).join("") || `<div style="color:var(--muted);">No PNG charts yet. Run medimate_train_model.py on your Raspberry Pi.</div>`;
+  }
+
+  async function saveApiKey() {
+    const k = document.getElementById("apiKeyInput").value.trim(); if (!k) return;
+    await postJSON("/api/config", { api_key: k }); document.getElementById("apiKeyInput").value = ""; showToast("GEMINI_API_KEY saved!");
+  }
+
+  function applyInit(p) {
+    if (!p) return;
+    if (p.brand) {
+      document.getElementById("brandBadge").textContent = p.brand.badge;
+      document.getElementById("brandTitle").textContent = p.brand.name;
+      document.getElementById("brandSubtitle").textContent = p.brand.subtitle;
+    }
+    if (p.network) document.getElementById("netInfo").textContent = `Wi-Fi: http://${p.network.ip}:${p.network.http_port} · Single MPU · MAX30100/102 · Pi Camera V2 + Mobile Vision · Fast-Forest ML · Gemini Live`;
+    if (p.states) buildSimButtons(p.states);
+    if (p.telemetry) updateTelemetry(p.telemetry);
+    if (p.voice) updateVoiceUI(p.voice);
+    if (p.data) applyDashData(p.data);
+    if (p.reports) { reportsData = p.reports; renderReports(); }
+    renderGraphs();
+  }
+
+  function connectWS() {
+    clearTimeout(retryTimer);
+    if (ws) { try { ws.close(); } catch (e) {} }
+    if (window.location.protocol === "https:") {
+      setPill("wsPill", "ok", "Cloud Live (HTTPS)");
+      if (!window._cloudPollTimer) {
+        window._cloudPollOnce = () => fetch(apiBase() + "/api/state", { cache: "no-store" }).then(r => r.json()).then(p => {
+          if (!p) return;
+          if (!window._didCloudInit && typeof applyInit === "function") { window._didCloudInit = true; applyInit(p); return; }
+          if (p.aac && typeof renderAAC === "function") renderAAC(p.aac);
+          if (p.sensors && typeof updateSensorsUI === "function") updateSensorsUI(p.sensors);
+          if (p.telemetry && typeof updateTelemetry === "function") updateTelemetry(p.telemetry);
+          if (p.voice && typeof updateVoiceUI === "function") updateVoiceUI(p.voice);
+          if (p.lcd && typeof updateLcdUI === "function") updateLcdUI(p.lcd);
+          if (p.history && typeof applyHistory === "function") applyHistory(p.history);
+          if (p.memory && typeof applyMemory === "function") applyMemory(p.memory);
+          if (p.data && typeof applyDashData === "function") applyDashData(p.data);
+        }).catch(() => {});
+        window._cloudPollTimer = setInterval(window._cloudPollOnce, 750);
+      }
+      return;
+    }
+    ws = new WebSocket(`ws://${host}:${wsPort}`);
+    ws.onopen = () => setPill("wsPill", "ok", `Connected (${host})`);
+    ws.onclose = () => { setPill("wsPill", "danger", "Disconnected — Retrying..."); retryTimer = setTimeout(connectWS, 3000); };
+    ws.onmessage = ev => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === "init") applyInit(m.payload);
+      else if (m.type === "telemetry") { updateTelemetry(m.data); if (m.voice) updateVoiceUI(m.voice); }
+      else if (m.type === "voice_status") updateVoiceUI(m.voice);
+      else if (m.type === "transcript") appendMsg(m.role, m.text, m.timestamp);
+      else if (m.type === "data_update") applyDashData(m.data);
+      else if (m.type === "vision_scan") { showScanPreview(m.scan); applyDashData(m.data); showToast("New Gemini Vision scan ready!"); }
+      else if (m.type === "med_reminder") { applyDashData(m.data); showToast(m.toast || "Medication reminder!"); }
+      else if (m.type === "toast") showToast(m.message);
+      else if (m.type === "command_result" && m.result && m.result.message) showToast(m.result.message);
+    };
+  }
+
+  fetch(apiBase() + "/api/state").then(r => r.json()).then(applyInit).catch(() => {});
+  connectWS();
+  window.addEventListener("resize", renderGraphs);
+</script>
+
+<section id="tab-settings" class="tab-panel">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;padding:12px 0;">
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:18px;">
+      <h3 style="margin:0 0 10px 0;">📲 Telegram Caregiver Alerts (@BotFather)</h3>
+      <p style="font-size:12px;opacity:.75;margin:0 0 12px 0;">غيّر التوكن والـ Chat ID هنا عشان التنبيهات وتقارير الإكسل توصل على تليجرام التيم مباشرة.</p>
+      <label style="display:block;font-size:12px;margin-bottom:4px;">Bot Token</label>
+      <input id="setTgToken" type="password" placeholder="Paste @BotFather Token (leave empty to keep current)" style="width:100%;padding:9px;border-radius:8px;border:1px solid #444;background:#111827;color:#fff;margin-bottom:10px;">
+      <label style="display:block;font-size:12px;margin-bottom:4px;">Chat ID</label>
+      <input id="setTgChat" type="text" placeholder="e.g. 123456789" style="width:100%;padding:9px;border-radius:8px;border:1px solid #444;background:#111827;color:#fff;margin-bottom:12px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="saveTgSettings()" style="padding:9px 16px;border-radius:8px;border:none;background:#2563eb;color:#fff;cursor:pointer;font-weight:600;">💾 Save Telegram</button>
+        <button onclick="testTgSettings()" style="padding:9px 16px;border-radius:8px;border:none;background:#059669;color:#fff;cursor:pointer;font-weight:600;">🚀 Send Test Alert</button>
+      </div>
+      <div id="setTgStatus" style="margin-top:10px;font-size:12px;opacity:.85;"></div>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:18px;">
+      <h3 style="margin:0 0 10px 0;">🤖 Gemini API Key &amp; Voice</h3>
+      <label style="display:block;font-size:12px;margin-bottom:4px;">Gemini API Key</label>
+      <input id="setApiKey" type="password" placeholder="AIza... (leave empty to keep current)" style="width:100%;padding:9px;border-radius:8px;border:1px solid #444;background:#111827;color:#fff;margin-bottom:10px;">
+      <label style="display:block;font-size:12px;margin-bottom:4px;">Gemini Voice (صوت المساعد)</label>
+      <select id="setVoiceName" style="width:100%;padding:9px;border-radius:8px;border:1px solid #444;background:#111827;color:#fff;margin-bottom:12px;">
+        <option value="Puck">Puck (Default)</option>
+        <option value="Kore">Kore (Female)</option>
+        <option value="Aoede">Aoede (Female)</option>
+        <option value="Charon">Charon (Male)</option>
+        <option value="Fenrir">Fenrir (Male)</option>
+      </select>
+      <button onclick="saveAiSettings()" style="padding:9px 16px;border-radius:8px;border:none;background:#7c3aed;color:#fff;cursor:pointer;font-weight:600;">💾 Save API &amp; Voice</button>
+      <div id="setAiStatus" style="margin-top:10px;font-size:12px;opacity:.85;"></div>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:18px;">
+      <h3 style="margin:0 0 10px 0;">🔊 Connected Bluetooth / Audio Device</h3>
+      <div id="curAudioInfo" style="font-size:12px;margin-bottom:10px;line-height:1.6;opacity:.9;">Loading current audio device...</div>
+      <label style="display:block;font-size:12px;margin-bottom:4px;">Optional: Switch Output Speaker (Sink)</label>
+      <select id="setAudioSink" style="width:100%;padding:8px;border-radius:8px;border:1px solid #444;background:#111827;color:#fff;margin-bottom:10px;"></select>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="loadAudioPanel()" style="padding:8px 14px;border-radius:8px;border:1px solid #555;background:transparent;color:#fff;cursor:pointer;">🔄 Refresh</button>
+        <button onclick="applyAudioSink()" style="padding:8px 14px;border-radius:8px;border:none;background:#0ea5e9;color:#fff;cursor:pointer;font-weight:600;">Apply Selected Speaker</button>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+async function loadSettingsPanel() {
+  try {
+    const st = await (await fetch("/api/state")).json();
+    const c = st.config || {};
+    document.getElementById("setTgChat").value = c.telegram_chat_id || "";
+    document.getElementById("setTgStatus").textContent = c.telegram_enabled ? "✅ Telegram Active (Token Saved)" : "⚠️ Telegram Not Configured";
+    if (c.voice_name) document.getElementById("setVoiceName").value = c.voice_name;
+    document.getElementById("setAiStatus").textContent = (c.has_api_key ? "✅ API Key Saved" : "⚠️ API Key Missing") + " | Voice: " + (c.voice_name || "Puck");
+  } catch (e) {}
+  loadAudioPanel();
+}
+async function saveTgSettings() {
+  const tok = document.getElementById("setTgToken").value.trim();
+  const cid = document.getElementById("setTgChat").value.trim();
+  const body = { telegram_chat_id: cid };
+  if (tok) body.telegram_bot_token = tok;
+  const r = await (await fetch("/api/config", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) })).json();
+  document.getElementById("setTgToken").value = "";
+  document.getElementById("setTgStatus").textContent = r.ok ? "✅ Saved! Click Send Test Alert to verify." : "❌ Error saving";
+}
+async function testTgSettings() {
+  const r = await (await fetch("/api/telegram/test", { method:"POST", headers:{"Content-Type":"application/json"}, body:"{}" })).json();
+  document.getElementById("setTgStatus").textContent = r.ok ? "🚀 Test message sent to Telegram!" : ("❌ " + (r.error || "Failed"));
+}
+async function saveAiSettings() {
+  const k = document.getElementById("setApiKey").value.trim();
+  const v = document.getElementById("setVoiceName").value;
+  const body = { voice_name: v };
+  if (k) body.api_key = k;
+  const r = await (await fetch("/api/config", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) })).json();
+  document.getElementById("setApiKey").value = "";
+  document.getElementById("setAiStatus").textContent = r.ok ? ("✅ Saved! Active Voice: " + v) : "❌ Error saving";
+}
+async function loadAudioPanel() {
+  try {
+    const a = await (await fetch("/api/audio/devices")).json();
+    document.getElementById("curAudioInfo").innerHTML = "<b>Default Speaker:</b> " + (a.default_sink || "unknown") + "<br><b>Default Mic:</b> " + (a.default_source || "unknown");
+    const sel = document.getElementById("setAudioSink");
+    sel.innerHTML = (a.sinks || []).map(s => `<option value="${s.name}" ${s.name===a.default_sink?"selected":""}>${s.name} (${s.state})</option>`).join("");
+  } catch (e) {}
+}
+async function applyAudioSink() {
+  const sink = document.getElementById("setAudioSink").value;
+  if (!sink) return;
+  await fetch("/api/audio/default", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ sink }) });
+  loadAudioPanel();
+}
+</script>
+
+</body>
+</html>

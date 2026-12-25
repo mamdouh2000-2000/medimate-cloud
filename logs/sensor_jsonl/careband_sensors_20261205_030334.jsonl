@@ -1,0 +1,13 @@
+{"recorded_utc": "2026-12-05T01:03:54+00:00", "mpu6050": {"accel_g": [-0.9443, -0.0813, -0.0847], "gyro_dps": [0.22, -0.066, 0.045], "board_temp_c": 23.44, "motion_state": "steady"}}
+{"recorded_utc": "2026-12-05T01:03:56+00:00", "mpu6050": {"accel_g": [-0.9426, -0.0823, -0.084], "gyro_dps": [-0.039, -0.02, 0.038], "board_temp_c": 23.42, "motion_state": "steady"}}
+{"recorded_utc": "2026-12-05T01:03:58+00:00", "mpu6050": {"accel_g": [-0.9424, -0.0818, -0.0793], "gyro_dps": [0.006, 0.01, -0.0], "board_temp_c": 23.4, "motion_state": "steady"}}
+{"recorded_utc": "2026-12-05T01:04:00+00:00", "mpu6050": {"accel_g": [-0.9448, -0.083, -0.0864], "gyro_dps": [-0.001, 0.01, -0.0], "board_temp_c": 23.38, "motion_state": "steady"}}
+{"recorded_utc": "2026-12-05T01:04:02+00:00", "mpu6050": {"accel_g": [-0.9441, -0.0815, -0.0874], "gyro_dps": [0.006, -0.028, 0.007], "board_temp_c": 23.41, "motion_state": "steady"}}
+{"recorded_utc": "2026-12-05T01:04:04+00:00", "mpu6050": {"accel_g": [-0.937, -0.0728, -0.071], "gyro_dps": [0.029, 0.003, -0.031], "board_temp_c": 23.39, "motion_state": "steady"}}
+{"recorded_utc": "2026-12-05T01:04:06+00:00", "mpu6050": {"accel_g": [-0.946, -0.0798, -0.0852], "gyro_dps": [-0.001, -0.051, 0.023], "board_temp_c": 23.4, "motion_state": "steady"}}
+{"recorded_utc": "2026-12-05T01:04:08+00:00", "mpu6050": {"accel_g": [-0.9561, -0.0806, -0.0833], "gyro_dps": [-0.001, -0.158, 0.084], "board_temp_c": 23.35, "motion_state": "steady"}}
+{"recorded_utc": "2026-12-05T01:04:10+00:00", "mpu6050": {"accel_g": [-0.9446, -0.0789, -0.0901], "gyro_dps": [-0.169, -0.066, -0.176], "board_temp_c": 23.36, "motion_state": "steady"}}
+{"recorded_utc": "2026-12-05T01:04:12+00:00", "mpu6050": {"accel_g": [-0.9451, -0.0808, -0.0808], "gyro_dps": [-0.047, -0.013, -0.0], "board_temp_c": 23.38, "motion_state": "steady"}}
+{"recorded_utc": "2026-12-05T01:04:14+00:00", "mpu6050": {"accel_g": [-0.9456, -0.082, -0.0867], "gyro_dps": [0.006, 0.018, -0.061], "board_temp_c": 23.5, "motion_state": "steady"}}
+{"recorded_utc": "2026-12-05T01:04:16+00:00", "mpu6050": {"accel_g": [-0.9448, -0.0786, -0.0835], "gyro_dps": [0.06, 0.01, -0.016], "board_temp_c": 23.42, "motion_state": "steady"}}
+{"recorded_utc": "2026-12-05T01:04:18+00:00", "mpu6050": {"accel_g": [-0.9463, -0.0803, -0.0713], "gyro_dps": [-0.154, -0.035, -0.046], "board_temp_c": 23.39, "motion_state": "steady"}}

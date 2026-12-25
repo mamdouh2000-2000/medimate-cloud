@@ -1,0 +1,15 @@
+[Unit]
+Description=MediMate v2 Smart Wearable Glove (Sensors + AI + Vision + Wake-Word Voice + Web + Telegram)
+After=network-online.target pipewire.service pipewire-pulse.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/NEXTRONIC_CareBand
+ExecStart=%h/NEXTRONIC_CareBand/.venv/bin/python %h/NEXTRONIC_CareBand/medimate_live.py --voice-mode wake
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

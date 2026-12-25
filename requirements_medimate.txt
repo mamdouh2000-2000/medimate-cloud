@@ -1,0 +1,12 @@
+# MediMate v2 — Smart Wearable Glove Platform (Raspberry Pi Zero 2 W)
+numpy>=1.26
+joblib>=1.3
+scikit-learn>=1.4
+matplotlib>=3.8
+smbus2>=0.4
+websockets>=12.0
+openpyxl>=3.1
+requests>=2.31
+sounddevice>=0.4.6
+SpeechRecognition>=3.10
+google-genai>=1.0
