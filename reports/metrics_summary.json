@@ -26,12 +26,12 @@
     "log_loss": 0.01735
   },
   "metrics_binary": {
-    "accuracy": 0.99913,
+    "accuracy": 0.952,
     "precision": 0.99944,
     "recall": 0.99939,
-    "f1": 0.99942,
-    "macro_f1": 0.99883,
-    "brier_score": 0.00125
+    "f1": 0.9675,
+    "macro_f1": 0.9378,
+    "brier_score": 0.0384
   },
   "real_hardware_holdout": {
     "hybrid_real_imu": {
